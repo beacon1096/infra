@@ -21,9 +21,6 @@
     if [ -e "${config.home.homeDirectory}/.config/Code/User/settings.json" ] && [ ! -L "${config.home.homeDirectory}/.config/Code/User/settings.json" ]; then
       rm -f "${config.home.homeDirectory}/.config/Code/User/settings.json"
     fi
-    if [ -e "${config.home.homeDirectory}/.config/fcitx5" ] && [ ! -L "${config.home.homeDirectory}/.config/fcitx5" ]; then
-      rm -rf "${config.home.homeDirectory}/.config/fcitx5"
-    fi
   '';
 
   home.stateVersion = "25.11";

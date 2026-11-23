@@ -2,12 +2,36 @@
 #
 # Keybindings, animations, waybar, app launcher, notifications, etc.
 # This module is opt-in: import it in nixos-home.nix for desktop hosts.
-{ pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   unstablePkgs = import inputs.nixpkgs-unstable {
     system = pkgs.stdenv.hostPlatform.system;
   };
+  rimeWanxiang = unstablePkgs.callPackage ../../packages/rime-wanxiang { };
+  migrateFcitxConfig = pkgs.writeShellScript "migrate-fcitx-config" ''
+    set -eu
+    config_dir="$1"
+    if [ ! -L "$config_dir" ]; then
+      exit 0
+    fi
+    case "$(readlink -f "$config_dir")" in
+      /nix/store/*) ;;
+      *) echo "Refusing to replace unmanaged Fcitx configuration symlink" >&2; exit 1 ;;
+    esac
+    staging=$(mktemp -d "$config_dir.migrate.XXXXXX")
+    trap 'rm -rf "$staging"' EXIT
+    cp -aL "$config_dir/." "$staging/"
+    chmod -R u+w "$staging"
+    rm "$config_dir"
+    mv "$staging" "$config_dir"
+  '';
 in
 {
   imports = [ ./desktop-theme.nix ];
@@ -397,6 +421,7 @@ in
     fcitx5.addons = with unstablePkgs; [
       qt6Packages.fcitx5-chinese-addons
       fcitx5-gtk
+      (fcitx5-rime.override { rimeDataPkgs = [ rimeWanxiang ]; })
     ];
     fcitx5.settings = {
       globalOptions = {
@@ -418,11 +443,26 @@ in
           Name = "pinyin";
           Layout = "";
         };
+        "Groups/0/Items/2" = {
+          Name = "rime";
+          Layout = "";
+        };
         GroupOrder = {
           "0" = "Default";
         };
       };
     };
   };
+
+  xdg.configFile.fcitx5 = {
+    recursive = true;
+    force = true;
+  };
+
+  home.activation.fcitxWritableConfig =
+    lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
+      ''
+        run ${migrateFcitxConfig} ${lib.escapeShellArg "${config.xdg.configHome}/fcitx5"}
+      '';
 
 }
