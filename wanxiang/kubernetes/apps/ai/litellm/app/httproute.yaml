@@ -1,4 +1,9 @@
 ---
+# Public path stays on envoy-external (Cloudflare). envoy-internal is the
+# Tailscale operator hostname internal-ingress, same pattern as attic/forgejo:
+# clients can pin models.${SECRET_DOMAIN} to the ingress 100.x and keep the
+# cluster TLS name, which avoids Cloudflare's 120s origin read timeout on
+# long thinking streams.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -7,6 +12,9 @@ spec:
   hostnames: ["models.${SECRET_DOMAIN}"]
   parentRefs:
     - name: envoy-external
+      namespace: network
+      sectionName: https
+    - name: envoy-internal
       namespace: network
       sectionName: https
   rules:
