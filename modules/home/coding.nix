@@ -12,11 +12,6 @@ let
     config = pkgs.config;
   };
 
-  opencodePkgs = import inputs.nixpkgs-opencode {
-    system = pkgs.stdenv.hostPlatform.system;
-    config = pkgs.config;
-  };
-
   paseoDesktop = (import ../../lib/paseo { inherit inputs pkgs; }).desktop;
 
   antigravityCli = pkgs.writeShellScriptBin "antigravity-cli" ''
@@ -32,15 +27,13 @@ in
 
   programs.ssh.settings."coder-vscode.*".UserKnownHostsFile = "/dev/null";
 
-  programs.opencode.package = lib.mkForce opencodePkgs.opencode;
-
   home.packages =
     with pkgs;
     [
       unstablePkgs.coder
 
       # OpenCode desktop launcher (CLI itself comes via programs.opencode)
-      opencodePkgs.opencode-desktop
+      unstablePkgs.opencode-desktop
       # llm-agents.oh-my-opencode
 
       # Antigravity
@@ -66,11 +59,11 @@ in
       orca-slicer
 
       # FHS environment for some Linux-specific tools
-      antigravity-fhs
+      unstablePkgs.antigravity-ide-fhs
       antigravityCli
     ]
     ++ lib.optionals pkgs.stdenv.isDarwin [
       # Darwin-specific launcher
-      antigravity
+      unstablePkgs.antigravity-ide
     ];
 }

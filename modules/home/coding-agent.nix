@@ -8,10 +8,6 @@
 }:
 
 let
-  codexPkgs = import inputs.nixpkgs-codex {
-    system = pkgs.stdenv.hostPlatform.system;
-    config = pkgs.config;
-  };
   unstablePkgs = import inputs.nixpkgs-unstable {
     system = pkgs.stdenv.hostPlatform.system;
     config = pkgs.config;
@@ -111,7 +107,7 @@ in
 
   programs.codex = {
     enable = true;
-    package = codexPkgs.codex;
+    package = unstablePkgs.codex;
     context = agentContextText;
     #enableMcpIntegration = true;
     skills = agentSkills;
@@ -119,12 +115,12 @@ in
 
   programs.codexDesktopLinux = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = false;
-    cliPackage = codexPkgs.codex;
+    cliPackage = unstablePkgs.codex;
   };
 
   programs.opencode = {
     enable = true;
-    package = unstablePkgs.llm-agents.opencode;
+    package = unstablePkgs.opencode;
     context = agentContextText;
     enableMcpIntegration = true;
     skills = agentSkills;

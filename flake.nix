@@ -4,9 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-codex.url = "github:NixOS/nixpkgs/1c872b8c508bbbfebc1b0b74777ff391ce0a574c";
-    # Stable's OpenCode Desktop still depends on EOL Electron 41.
-    nixpkgs-opencode.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
     pi-nixpkgs.url = "github:NixOS/nixpkgs/b228aa104775ac4523346922555bf92eae1f8990";
 
     nixpkgs-thor.url = "github:NixOS/nixpkgs/d58a46e3bc02d91ebe04667f8397752a749c0024";
@@ -424,7 +421,7 @@
       };
 
       coder-server-oci = pkgs.callPackage ./packages/coder-server {
-        pnpm_10 = inputs.nixpkgs-opencode.legacyPackages.x86_64-linux.pnpm_10;
+        pnpm_10 = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.pnpm_10;
       };
 
       openstatus-private-probe-oci = pkgs.callPackage ./packages/openstatus-private-probe { };
