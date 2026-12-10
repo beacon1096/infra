@@ -416,12 +416,16 @@ in
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
-    fcitx5.fcitx5-with-addons = unstablePkgs.qt6Packages.fcitx5-with-addons;
+    # Keep fcitx5-gtk aligned with stable pkgs' GLib/GTK3 so gtk3-immodule.cache
+    # (and stable GTK apps) do not fail with a GLib micro-version mismatch.
+    fcitx5.fcitx5-with-addons = unstablePkgs.qt6Packages.fcitx5-with-addons.override {
+      fcitx5-gtk = pkgs.fcitx5-gtk;
+    };
     fcitx5.waylandFrontend = true;
-    fcitx5.addons = with unstablePkgs; [
-      qt6Packages.fcitx5-chinese-addons
-      fcitx5-gtk
-      (fcitx5-rime.override { rimeDataPkgs = [ rimeWanxiang ]; })
+    fcitx5.addons = [
+      unstablePkgs.qt6Packages.fcitx5-chinese-addons
+      pkgs.fcitx5-gtk
+      (unstablePkgs.fcitx5-rime.override { rimeDataPkgs = [ rimeWanxiang ]; })
     ];
     fcitx5.settings = {
       globalOptions = {
