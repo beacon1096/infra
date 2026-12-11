@@ -31,39 +31,22 @@ in
     with pkgs;
     [
       unstablePkgs.coder
-
-      # OpenCode desktop launcher (CLI itself comes via programs.opencode)
       unstablePkgs.opencode-desktop
-      # llm-agents.oh-my-opencode
-
-      # Antigravity
     ]
     ++ lib.optionals pkgs.stdenv.isLinux [
       paseoDesktop
-
-      # Terminal
       warp-terminal
-
-      # USB imaging
       usbimager
       woeusb
       writedisk
       unetbootin
       bootiso
-      #ventoy-full
-      #ventoy-full-qt
-      #ventoy-full-gtk
-
-      # 3D Printing
       bambu-studio
       orca-slicer
-
-      # FHS environment for some Linux-specific tools
       unstablePkgs.antigravity-ide-fhs
       antigravityCli
     ]
     ++ lib.optionals pkgs.stdenv.isDarwin [
-      # Darwin-specific launcher
       unstablePkgs.antigravity-ide
     ];
 }

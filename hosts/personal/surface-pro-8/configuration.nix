@@ -1,8 +1,4 @@
-# Surface Pro 8 — portable workstation
-#
-# Intel 11th Gen + Iris Xe Graphics
-# Primary use: on-the-go work, remote into company machines
-# nixos-hardware provides: linux-surface kernel, IPTS touchscreen/pen, cameras
+# Surface Pro 8 — portable workstation (linux-surface kernel via nixos-hardware).
 { pkgs, ... }:
 
 {
@@ -12,58 +8,34 @@
     ../common/nixos-configuration.nix
     ../../../modules/nixos/bootvine.nix
     ../../../modules/nixos/hyprland.nix
-    ../../../modules/nixos/tpm-sops.nix # age-plugin-tpm backed sops-nix
+    ../../../modules/nixos/tpm-sops.nix
   ];
 
   networking.hostName = "surface-pro-8";
 
   beacoworks.bootvine.enable = true;
 
-  # ── Kernel ──────────────────────────────────────────────────
-  # linux-surface kernel (enabled via nixos-hardware in flake.nix)
-  # Provides:
-  #   - IPTS touchscreen/pen support
-  #   - Surface cameras (IPU6)
-  #   - Surface-specific battery / thermal optimizations
-  # Note: Type Cover works with mainline kernel since ~5.x
-  #
-  # With Attic binary cache, the patched kernel is fetched pre-built
-  # from CI instead of compiling locally.
-
-  # ── Intel GPU ───────────────────────────────────────────────
   hardware.graphics.enable = true;
   hardware.graphics.extraPackages = with pkgs; [
-    intel-media-driver # VA-API (iHD)
+    intel-media-driver
   ];
   environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-  # ── Touch / pen ─────────────────────────────────────────────
-  # On-screen keyboard for tablet mode
   environment.systemPackages = with pkgs; [
-    wvkbd # Wayland virtual keyboard
+    wvkbd
   ];
 
-  # ── Power management ────────────────────────────────────────
   services.thermald.enable = true;
   services.power-profiles-daemon.enable = true;
-
-  # ── Virtualization ──────────────────────────────────────────
   virtualisation.vmware.host.enable = true;
 
-  # Thermal guardrail for SP8:
-  # cap Intel pstate max performance to reduce sustained heat/noise.
-  # Tune this value (65-85) based on your workload and temperature target.
+  # Cap Intel pstate max performance to reduce sustained heat/noise.
   systemd.tmpfiles.rules = [
     "w /sys/devices/system/cpu/intel_pstate/max_perf_pct - - - - 75"
   ];
 
-  # Auto-suspend / screen lock on lid close
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend";
     HandleLidSwitchExternalPower = "lock";
   };
-
-  # Sops TPM integration lives in tpm-sops.nix and now expects an
-  # age-plugin-tpm identity file at /var/lib/sops-nix/age-plugin-tpm.txt.
-
 }
