@@ -17,8 +17,8 @@ Talos/Kubernetes/Flux 配置，以及基础设施清单。密钥由 SOPS 管理�
 
 # 重要路径
 
-- `flake.nix`：公开主机定义与包输出。
-- `hosts/`、`modules/`、`packages/`：Nix 机队源码。
+- `flake.nix`：公开主机定义、共享 `nixosModules` 基线与包输出。
+- `hosts/`、`modules/`、`lib/`、`packages/`：Nix 机队源码、跨仓构造辅助（如 `lib/mk-coding-agent-oci.nix`）与包定义。
 - `secrets/`：仅存放加密材料。
 - `taichu/`、`wanxiang/`：集群配置与清单。
 - `.forgejo/workflows/`：Forgejo Actions workflow 与发布门禁。

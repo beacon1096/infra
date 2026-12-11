@@ -22,8 +22,8 @@ are managed with SOPS.
 
 # Important paths
 
-- `flake.nix`: public host definitions and package outputs.
-- `hosts/`, `modules/`, `packages/`: Nix fleet source.
+- `flake.nix`: public host definitions, shared `nixosModules` baselines, and package outputs.
+- `hosts/`, `modules/`, `lib/`, `packages/`: Nix fleet source, cross-repo builders (such as `lib/mk-coding-agent-oci.nix`), and packages.
 - `secrets/`: encrypted material only.
 - `taichu/`, `wanxiang/`: cluster configuration and inventories.
 - `.forgejo/workflows/`: Forgejo Actions workflows and release gate.

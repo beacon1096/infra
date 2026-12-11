@@ -59,8 +59,7 @@
 
 ## CI push ingress (OCI images and Attic cache)
 
-**Done.** Spec: [`wanxiang/specs/009-caddy-edge-ingress/`](wanxiang/specs/009-caddy-edge-ingress/spec.md);
-boundary decision: [ADR shared/0004](wanxiang/docs/decisions/shared/0004-site-edge-and-ingress-boundaries.md).
+**Done.** Boundary decision: [ADR shared/0004](wanxiang/docs/decisions/shared/0004-site-edge-and-ingress-boundaries.md) (archived spec `wanxiang/specs/009-caddy-edge-ingress/` preserved at commit `698b1f9`).
 
 - [x] The collector's OCI image push moved to the self-hosted Caddy edge instead
   of the Cloudflare-fronted public path.

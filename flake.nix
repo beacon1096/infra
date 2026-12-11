@@ -137,6 +137,22 @@
           disko.nixosModules.disko
         ] ++ modules;
       };
+    mkPersonalNixosHost = extraModules: nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = { inherit inputs; } // domainVars;
+      modules = [
+        nurOverlay
+        sops-nix.nixosModules.sops
+      ] ++ extraModules ++ [
+        home-manager.nixosModules.home-manager
+        {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
+          home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
+        }
+      ];
+    };
 
   in
   {
@@ -224,142 +240,34 @@
     # ──────────────────────────────────────────────────────────
 
     nixosConfigurations = {
-      # MSI Claw 8+ AI — gaming handheld (Intel Core Ultra + Arc GPU)
-      # Build: nixos-rebuild switch --flake .#msi-claw
-      "msi-claw" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          jovian-nixos.nixosModules.default
-          ./hosts/personal/msi-claw/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      # Surface Pro 8 — portable workstation
-      # Build: nixos-rebuild switch --flake .#surface-pro-8
-      "surface-pro-8" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          # linux-surface kernel for IPTS touchscreen/pen, cameras
-          nixos-hardware.nixosModules.microsoft-surface-pro-intel
-          ./hosts/personal/surface-pro-8/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      # ThinkBook Plus G5 Hybrid Station — Windows/NixOS dual-boot workstation
-      # Build: nixos-rebuild switch --flake .#thinkbook-plus-hybrid
-      "thinkbook-plus-hybrid" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          ./hosts/personal/thinkbook-plus-hybrid/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      # m920x — home server (Lenovo ThinkCentre M920x Tiny)
-      # Build: nixos-rebuild switch --flake .#m920x
-      "m920x" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          ./hosts/personal/fixed/m920x/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      # microserver-gen10plus — home server (HPE ProLiant MicroServer Gen10 Plus)
-      # Build: nixos-rebuild switch --flake .#microserver-gen10plus
-      "microserver-gen10plus" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          ./hosts/personal/fixed/microserver-gen10plus/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      "nuc11" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          ./hosts/personal/fixed/nuc11/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
-
-      "nuc9" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          ./hosts/personal/nuc9/configuration.nix
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
-          }
-        ];
-      };
+      "msi-claw" = mkPersonalNixosHost [
+        jovian-nixos.nixosModules.default
+        ./hosts/personal/msi-claw/configuration.nix
+      ];
+      "surface-pro-8" = mkPersonalNixosHost [
+        disko.nixosModules.disko
+        nixos-hardware.nixosModules.microsoft-surface-pro-intel
+        ./hosts/personal/surface-pro-8/configuration.nix
+      ];
+      "thinkbook-plus-hybrid" = mkPersonalNixosHost [
+        ./hosts/personal/thinkbook-plus-hybrid/configuration.nix
+      ];
+      "m920x" = mkPersonalNixosHost [
+        disko.nixosModules.disko
+        ./hosts/personal/fixed/m920x/configuration.nix
+      ];
+      "microserver-gen10plus" = mkPersonalNixosHost [
+        disko.nixosModules.disko
+        ./hosts/personal/fixed/microserver-gen10plus/configuration.nix
+      ];
+      "nuc11" = mkPersonalNixosHost [
+        disko.nixosModules.disko
+        ./hosts/personal/fixed/nuc11/configuration.nix
+      ];
+      "nuc9" = mkPersonalNixosHost [
+        disko.nixosModules.disko
+        ./hosts/personal/nuc9/configuration.nix
+      ];
 
       # MS-R1 - ARM network router
       # Build: nixos-rebuild switch --flake .#ms-r1

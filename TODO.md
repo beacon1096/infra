@@ -46,8 +46,7 @@
 
 ## CI 推送入口（OCI 镜像与 Attic 缓存）
 
-**已完成**。规格见 [`wanxiang/specs/009-caddy-edge-ingress/`](wanxiang/specs/009-caddy-edge-ingress/spec.md)，
-边界决策见 [ADR shared/0004](wanxiang/docs/decisions/shared/0004-site-edge-and-ingress-boundaries.md)。
+**已完成**。边界决策见 [ADR shared/0004](wanxiang/docs/decisions/shared/0004-site-edge-and-ingress-boundaries.md)（原 `wanxiang/specs/009-caddy-edge-ingress/` 规格归档于提交 `698b1f9`）。
 
 - [x] collector 的 OCI 镜像推送已迁到自建 Caddy 边缘，替代经 Cloudflare 的公网路径。
   - `forgejo.beaco.works` 由边缘（`cygnus.beaco.works`）权威；公开与私有 CI 均改走
