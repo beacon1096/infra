@@ -1,0 +1,101 @@
+# Shared Intel iGPU VAAPI Sunshine configuration for dual-GPU NUC hosts
+# (keeps the discrete NVIDIA GPU free for games/inference while auto-matching
+# Moonlight client resolution on the shared HDMI dummy plugs).
+{ config, lib, pkgs, ... }:
+
+let
+  sunshineHyprlandMode = pkgs.writeShellScript "sunshine-hyprland-mode" ''
+    set -euo pipefail
+
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.findutils pkgs.jq pkgs.hyprland ]}:$PATH
+
+    DUMMY_DESC="BBC HDP-V105 demoset-1"
+    DEFAULT_MODE="1920x1080@120"
+    DEFAULT_SCALE="1"
+
+    runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+    hypr_dir="$runtime_dir/hypr"
+    [ -d "$hypr_dir" ] || exit 0
+
+    if [ -z "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
+      sig_dir=$(find "$hypr_dir" -mindepth 1 -maxdepth 1 -type d -print -quit)
+      [ -n "$sig_dir" ] || exit 0
+      export HYPRLAND_INSTANCE_SIGNATURE="''${sig_dir##*/}"
+    fi
+    export XDG_RUNTIME_DIR="$runtime_dir"
+
+    # Only adjust resolution when the shared HDMI dummy plug is attached;
+    # resolve its connector name (e.g. HDMI-A-1) so keyword monitor overrides
+    # static desc: rules in hyprland.conf, while leaving real monitors untouched.
+    monitor_name=$(hyprctl monitors -j | jq -r --arg desc "$DUMMY_DESC" '.[] | select(.description == $desc) | .name' | head -n 1)
+    [ -n "$monitor_name" ] || exit 0
+
+    case "''${1:-}" in
+      apply)
+        width="''${SUNSHINE_CLIENT_WIDTH:-1920}"
+        height="''${SUNSHINE_CLIENT_HEIGHT:-1080}"
+        fps="''${SUNSHINE_CLIENT_FPS:-60}"
+
+        [[ "$width" =~ ^[0-9]+$ ]] || width=1920
+        [[ "$height" =~ ^[0-9]+$ ]] || height=1080
+        [[ "$fps" =~ ^[0-9]+$ ]] || fps=60
+
+        scale="1"
+        if (( width > 1920 || height > 1080 )); then
+          scale="1.5"
+          # HDMI 2.0 dummy plug caps pixel clock at ~600 MHz; keep >1080p at <=60 Hz
+          # so 2560x1440 / 2880x1800 / 3840x2160 lock cleanly without falling back.
+          if (( fps > 60 )); then
+            fps=60
+          fi
+        fi
+
+        hyprctl keyword monitor "''${monitor_name},''${width}x''${height}@''${fps},0x0,''${scale}" >/dev/null
+        # Force an immediate compositor frame so Hyprland commits the DRM modeset
+        # on an idle desktop before Sunshine starts KMS capture.
+        hyprctl dispatch movecursor 10 10 >/dev/null || true
+        sleep 0.2
+        ;;
+      reset)
+        hyprctl keyword monitor "''${monitor_name},''${DEFAULT_MODE},0x0,''${DEFAULT_SCALE}" >/dev/null
+        hyprctl dispatch movecursor 10 10 >/dev/null || true
+        ;;
+    esac
+  '';
+in
+{
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+    ];
+  };
+
+  services.sunshine = {
+    enable = true;
+    capSysAdmin = true;
+    openFirewall = true;
+    settings = {
+      sunshine_name = lib.mkDefault config.networking.hostName;
+      capture = "kms";
+      encoder = "vaapi";
+      adapter_name = lib.mkDefault "/dev/dri/by-path/pci-0000:00:02.0-render";
+      upnp = "disabled";
+      origin_web_ui_allowed = "pc";
+      global_prep_cmd = builtins.toJSON [
+        {
+          do = "${sunshineHyprlandMode} apply";
+          undo = "${sunshineHyprlandMode} reset";
+        }
+      ];
+    };
+    applications.apps = [{ name = "Desktop"; }];
+  };
+
+  # Apply the 1080p@120 default via connector name on Hyprland startup rather than
+  # a static desc: monitor rule (static desc: rules in hyprland.conf take precedence
+  # over runtime keyword monitor updates on Hyprland 0.55).
+  home-manager.users.beacon.wayland.windowManager.hyprland.settings.exec-once = [
+    "${sunshineHyprlandMode} reset"
+  ];
+}

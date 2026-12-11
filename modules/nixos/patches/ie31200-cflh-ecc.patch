@@ -1,0 +1,14 @@
+--- a/drivers/edac/ie31200_edac.c
++++ b/drivers/edac/ie31200_edac.c
+@@ -85,6 +85,7 @@
+ #define PCI_DEVICE_ID_INTEL_IE31200_HB_CFL_8    0x3ec2
+ #define PCI_DEVICE_ID_INTEL_IE31200_HB_CFL_9    0x3ec6
+ #define PCI_DEVICE_ID_INTEL_IE31200_HB_CFL_10   0x3eca
++#define PCI_DEVICE_ID_INTEL_IE31200_HB_CFL_11   0x3e20 /* Coffee Lake-H WS (Xeon E-2000M) */
+ 
+ /* Raptor Lake-S */
+ #define PCI_DEVICE_ID_INTEL_IE31200_RPL_S_1	0xa703 /* 8P+8E,  e.g. i7-13700 */
+@@ -751 +752,2 @@
+-static const struct pci_device_id ie31200_pci_tbl[] = {
++static const struct pci_device_id ie31200_pci_tbl[] = {
++	{ PCI_VDEVICE(INTEL, PCI_DEVICE_ID_INTEL_IE31200_HB_CFL_11), .driver_data = (kernel_ulong_t)&skl_cfg },
