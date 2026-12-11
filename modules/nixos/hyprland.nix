@@ -14,7 +14,9 @@
     enable = true;
     settings.default_session = {
       command = lib.mkIf
-        (!config.programs.regreet.enable && !(config.beacoworks.nwg-hello.enable or false))
+        (!config.programs.regreet.enable
+          && !(config.beacoworks.nwg-hello.enable or false)
+          && !(config.beacoworks.quickshell-greeter.enable or false))
         "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd Hyprland";
       user = "greeter";
     };
