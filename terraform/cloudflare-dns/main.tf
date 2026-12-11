@@ -99,8 +99,9 @@ locals {
   # target (no single global "edge" name is reserved). The matching HTTPRoutes
   # set `external-dns.alpha.kubernetes.io/controller: none` so external-dns does
   # not fight these records.
-  # IPv4 of the current edge node (spec 009-caddy-edge-ingress).
-  edge_cygnus_ipv4 = "67.230.162.189"
+  # IPv4 of edge nodes fronting migrated hostnames.
+  edge_cygnus_ipv4  = "67.230.162.189"
+  edge_shuttle_ipv4 = "89.208.241.145"
 
   edge_records = {
     cygnus = {
@@ -108,6 +109,14 @@ locals {
       name     = "cygnus.beaco.works"
       type     = "A"
       content  = local.edge_cygnus_ipv4
+      ttl      = 60
+      priority = null
+    }
+    shuttle = {
+      zone_id  = var.beaco_works_zone_id
+      name     = "shuttle.beaco.works"
+      type     = "A"
+      content  = local.edge_shuttle_ipv4
       ttl      = 60
       priority = null
     }
@@ -124,6 +133,21 @@ locals {
       name     = "nix.beaco.works"
       type     = "CNAME"
       content  = "cygnus.beaco.works"
+      ttl      = 60
+      priority = null
+    }
+  }
+
+  # Bootstrap-only edge CNAMEs: Terraform creates the initial edge target after
+  # external-dns releases the hostname, while operator manual failover between
+  # edge nodes (e.g. on monthly transfer exhaustion) is preserved via
+  # ignore_changes.
+  edge_bootstrap_records = {
+    models = {
+      zone_id  = var.beaco_works_zone_id
+      name     = "models.beaco.works"
+      type     = "CNAME"
+      content  = "shuttle.beaco.works"
       ttl      = 60
       priority = null
     }
@@ -159,5 +183,22 @@ resource "cloudflare_dns_record" "edge" {
 
   lifecycle {
     prevent_destroy = true
+  }
+}
+
+resource "cloudflare_dns_record" "edge_bootstrap" {
+  for_each = local.edge_bootstrap_records
+
+  zone_id  = each.value.zone_id
+  name     = each.value.name
+  type     = each.value.type
+  content  = each.value.content
+  ttl      = each.value.ttl
+  priority = each.value.priority
+  proxied  = false
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [content, ttl, proxied]
   }
 }

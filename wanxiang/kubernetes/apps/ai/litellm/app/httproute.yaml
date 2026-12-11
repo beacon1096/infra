@@ -1,13 +1,16 @@
 ---
-# Public path stays on envoy-external (Cloudflare). envoy-internal is the
-# Tailscale operator hostname internal-ingress, same pattern as attic/forgejo:
-# clients can pin models.${SECRET_DOMAIN} to the ingress 100.x and keep the
-# cluster TLS name, which avoids Cloudflare's 120s origin read timeout on
-# long thinking streams.
+# Public ingress terminates on the self-hosted Caddy edge, which reverse-proxies
+# to litellm.tail5d550.ts.net:4000 over the tailnet (avoiding Cloudflare's 120s
+# origin read timeout and SDK UA blocks). envoy-external stays attached only as
+# a rollback path; envoy-internal serves in-cluster/tailnet split-horizon access.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: litellm
+  annotations:
+    # Edge DNS owns models.beaco.works; prevent external-dns from recreating a
+    # Cloudflare-proxied record for it.
+    external-dns.alpha.kubernetes.io/controller: none
 spec:
   hostnames: ["models.${SECRET_DOMAIN}"]
   parentRefs:
