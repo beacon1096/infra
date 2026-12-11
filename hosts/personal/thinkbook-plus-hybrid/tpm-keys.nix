@@ -18,4 +18,11 @@
       privateKey = "~/.ssh/id_ecdsa.tpm";
     };
   };
+
+  age = {
+    generated = "2026-11-14";
+    publicKey = "age1tpm1qtqex0n6596rleupy4vhzzj5c5d436hfeglqx7a0u2rhzg042p4cskyyy29";
+    files.identity = "/var/lib/sops-tpm/age-plugin-tpm.txt";
+    plugin = "age-plugin-tpm";
+  };
 }
