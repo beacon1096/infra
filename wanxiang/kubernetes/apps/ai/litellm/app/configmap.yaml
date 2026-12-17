@@ -48,6 +48,13 @@ data:
         credential_info:
           custom_llm_provider: openrouter
 
+    router_settings:
+      routing_strategy: simple-shuffle
+      enable_pre_call_checks: true
+      num_retries: 2
+      allowed_fails: 1
+      cooldown_time: 30
+
     litellm_settings:
       drop_params: true
 

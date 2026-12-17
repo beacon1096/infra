@@ -26,6 +26,19 @@ let
   reasoningVisionTextModel =
     name: context: output:
     (visionTextModel name context output) // { reasoning = true; };
+  qwen4ReasoningTextModel =
+    name:
+    (reasoningTextModel name 262144 32768)
+    // {
+      options.reasoningEffort = "low";
+      variants = {
+        none = { reasoningEffort = "none"; };
+        low = { reasoningEffort = "low"; };
+        medium = { reasoningEffort = "medium"; };
+        high = { reasoningEffort = "high"; };
+        xhigh = { reasoningEffort = "xhigh"; };
+      };
+    };
   beacoworksModels = {
     "dashscope/qwen3.7-max" = reasoningTextModel "Qwen3.7 Max" 1000000 65536;
     "dashscope/qwen3.6-flash" = reasoningTextModel "Qwen3.6 Flash" 1000000 1000000;
@@ -83,6 +96,9 @@ let
       };
     };
     "thor/qwen3.8-flash-next" = reasoningVisionTextModel "Thor Qwen3.8 Flash Next" 262144 32768;
+    "strata/qwen4-35b-a3b" = qwen4ReasoningTextModel "Strata Qwen4 35B A3B (Auto NUC11 -> NUC9)";
+    "nuc11/qwen4-35b-a3b" = qwen4ReasoningTextModel "NUC11 Qwen4 35B A3B (TITAN RTX)";
+    "nuc9/qwen4-35b-a3b" = qwen4ReasoningTextModel "NUC9 Qwen4 35B A3B (RTX A2000 12GB)";
     "strata/qwen3.8-flash-next" = reasoningTextModel "Strata Qwen3.8 Flash Next SC117 IQ3 Low" 131072 4096 // {
       options.reasoningEffort = "low";
       variants = {
@@ -120,10 +136,30 @@ let
       };
     };
   };
+  qwen4PiCompat = {
+    thinkingLevelMap = {
+      minimal = "low";
+      low = "low";
+      medium = "medium";
+      high = "high";
+      xhigh = "xhigh";
+      max = "xhigh";
+    };
+    compat = {
+      thinkingFormat = "chat-template";
+      chatTemplateKwargs = {
+        enable_thinking = { "$var" = "thinking.enabled"; };
+        reasoning_effort = { "$var" = "thinking.effort"; omitWhenOff = true; };
+      };
+    };
+  };
   piModelCompat = {
     "thor/qwen3.8-27b" = qwen38PiCompat;
     "thor/qwen3.8-flash-next" = qwen38PiCompat;
     "strata/qwen3.8-flash-next" = qwen38PiCompat;
+    "strata/qwen4-35b-a3b" = qwen4PiCompat;
+    "nuc11/qwen4-35b-a3b" = qwen4PiCompat;
+    "nuc9/qwen4-35b-a3b" = qwen4PiCompat;
   };
   piModels = lib.mapAttrs (id: model: model // (piModelCompat.${id} or { })) beacoworksModels;
 in

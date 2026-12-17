@@ -2,7 +2,7 @@
 set -euo pipefail
 
 container=thor-tensorfold
-image=sha256:b7d9544e6dfc98050c3fb28d26e3411bfef5410b14c5470324754e92230f5640
+image=sha256:d8a149bd3cbc17cad2661136f613931582c6aa8302a6a3c4fa84c114e164c221
 : "${RUNTIME_DIR:?Set RUNTIME_DIR to the unit runtime directory}"
 : "${INVOCATION_ID:?Run through the managed systemd unit}"
 [[ "$INVOCATION_ID" =~ ^[0-9a-f]{32}$ ]]
@@ -90,7 +90,7 @@ exec docker run --rm --name "$container" --pull=never \
     --env TENSORFOLD_CUDA_KERNELS=/opt/tensorfold/share/tensorfold/cuda/sm110 \
     --env TENSORFOLD_MEMORY_RESERVE_GIB=10 \
     --env TENSORFOLD_VIDEO_TOKENS=16384 --env TENSORFOLD_VISION_WORKSPACE_MIB=2048 \
-    --env TF_FLASHNEXT_DEPTH=15 --env TF_FLASHNEXT_PRODUCT_STREAMS=2 \
+    --env TF_FLASHNEXT_DEPTH=15 --env TF_FLASHNEXT_PRODUCT_STREAMS=8 \
     --env TF_FLASHNEXT_PREFILL_TAIL=512 --env TF_FLASHNEXT_YARN=0 \
     --env CUDA_CACHE_PATH=/cache/nv \
     --mount "type=bind,src=$MODEL_ROOT/model,dst=/model,readonly" \

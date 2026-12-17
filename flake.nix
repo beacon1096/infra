@@ -171,6 +171,7 @@
       desktopTheme = ./modules/nixos/desktop-theme.nix;
       sunshine-nvidia = ./modules/nixos/sunshine-nvidia.nix;
       sunshine-igpu = ./modules/nixos/sunshine-igpu.nix;
+      strata-inference = ./modules/nixos/strata-inference.nix;
       tailscale-transport-guard = ./modules/nixos/tailscale-transport-guard.nix;
       ospf-egress = ./modules/nixos/ospf-egress.nix;
       m920x = ./hosts/personal/fixed/m920x/configuration.nix;
@@ -362,6 +363,7 @@
       };
 
       strata-runtime = strataPkgs.callPackage ./packages/strata/runtime.nix { };
+      strata-engine = strataPkgs.callPackage ./packages/strata/engine.nix { };
 
       # v0.6.0's go.mod requires go >= 1.26.6, but this flake's nixos-26.05
       # pin provides go 1.26.5. Build with the unstable toolchain instead.

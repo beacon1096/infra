@@ -7,6 +7,7 @@
     ../common/nixos-configuration.nix
     ./hardware-configuration.nix
     ./disko.nix
+    ./strata.nix
     ../../../modules/nixos/hyprland.nix
     ../../../modules/nixos/sunshine-igpu.nix
   ];
