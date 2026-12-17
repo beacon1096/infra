@@ -16,7 +16,6 @@ keys:
   # ── Machine age keys (derived from SSH host ed25519 keys) ───
   # darwin
   - &mac_mini_m4_age age1ypc5zlh0zemv904jlpltlfqs8g0q6yh03xp4uamtenxpkzx4news3gemxk
-  - &mac_studio_m2_ultra_age age198u72xdclycdl00k0yhl7acxuc4wus7sgnwane7mvht34uvsyeeqxn38mu
   # NixOS
   - &flint_age age1yvyak8c38qf8aut8jal5qt7pfqwmx47q08jp4nzzkkf50c607g5sa0g4zl
   - &cygnus_age age1vn5tp6hzv3tweha9hxmugq3pkgtq72376z3ax05x7lu7u3l7y4ws7dwxe3
@@ -28,13 +27,18 @@ keys:
   - &courier_age age1pcmty2c368v2ujx30zdaga6az9cx5fhnp8nrmy9qx59qfhszcs9qhkmrwr
   - &msi_claw_age age1tpm1qf4rtzpw8hstpu093mdn3n0w2mtx30fmuykw5zukytgegj9rlztacruqnh5
   - &thinkbook_plus_hybrid_age age1uje8r5e6vfljpmfuknfk92dk20dn3hzfx3sgy9z22l7hy28q9yeq8urukn
+  - &thinkbook_plus_hybrid_tpm_age age1tpm1qtqex0n6596rleupy4vhzzj5c5d436hfeglqx7a0u2rhzg042p4cskyyy29
   - &surface_pro_8_age age1tpm1q0009mzte44x9a6rer8zf34249r0n6h7up6tz4jpht97nwsjk8x378wj4cl
   - &m920x_age age1p8nue0aaq3ms20dhkz3f5cfcln2jjhshwfhhy4njd9w6suc42eysdwt6wt
   - &hpe_microserver_age age1ydr0lk4m3xgqs8s8s2ynnxfjrhhesgr0agwj9mlz0ds6vqzuhgtsul5jv7
   - &ms_r1_age age15wuj5a3j2ec36u9fmlnftm6sgynk580zk5xt6nrun9lvr2ja698shc5mdl
-  - &nixbuilder_01_age age1m4xcp2h5a5uwpr3368z09knqpf6jn5uq6798tnj4g40g9xj564pseuxct3
-  - &nixbuilder_02_age age1fk62h42a933kdl994lmthsyq05fygmqf42fm30d7ed8w57lw03lqf587ah
-  - &nixbuilder_03_age age1lwa37uzjagu4xm0fuvsm4fmyrgxrj484vr6ptuq4dqx743hq3gyqe3faeh
+  - &thor_age age16plyhzle4ggydvhzrst8q7507qhwd8fq8mcp42stxumarjk3qyjqn3ylv6
+  - &nuc11_age age1cucln3a7p3nux0km7l7ajnumm0m88d08wd4u7uak4tk295nmqfcqz3dsd9
+  - &nuc9_age age1plueufmr7ymp6hsfcr29klpw9vwxqtuxp6vc8fcu9jqlt7mc45tsng76gv
+  # Harvester build nodes
+  - &nixbuilder_01_age age1u4qyvh47xxp9h7k9p83n2evg6m4f6r9gdqa7lchq46xfdsf3ppaqj60m5v
+  - &nixbuilder_02_age age1g7taw49fdvyqve6nlpwavm6unn286lck5aj777d4uj94rdc4l9uq0l3380
+  - &nixbuilder_03_age age17xdq30tc8x6xyfxrqvzlgejq4kav7ftlfrfvn09hgkh8vw606guqfwx9yn
   # clerks
   - &clerk_technician age16v9vne0t403sxc6c8jm5j4q55qvhsrmnytrghx6lr7aglaf5tesqre80ng
   - &clerk_secretary age1sqr8n02u9f4g4fhp8gcnhvf3emz3t98zhg33efguqn92nr3k9pgs9jfgnv
@@ -120,7 +124,6 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
-          - *mac_studio_m2_ultra_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -130,10 +133,14 @@ creation_rules:
           - *courier_age
           - *msi_claw_age
           - *thinkbook_plus_hybrid_age
+          - *thinkbook_plus_hybrid_tpm_age
           - *surface_pro_8_age
           - *m920x_age
           - *hpe_microserver_age
           - *ms_r1_age
+          - *thor_age
+          - *nuc11_age
+          - *nuc9_age
           - *nixbuilder_01_age
           - *nixbuilder_02_age
           - *nixbuilder_03_age
@@ -151,7 +158,6 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
-          - *mac_studio_m2_ultra_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -161,10 +167,14 @@ creation_rules:
           - *courier_age
           - *msi_claw_age
           - *thinkbook_plus_hybrid_age
+          - *thinkbook_plus_hybrid_tpm_age
           - *surface_pro_8_age
           - *m920x_age
           - *hpe_microserver_age
           - *ms_r1_age
+          - *thor_age
+          - *nuc11_age
+          - *nuc9_age
           - *nixbuilder_01_age
           - *nixbuilder_02_age
           - *nixbuilder_03_age
@@ -179,7 +189,6 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
-          - *mac_studio_m2_ultra_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -189,10 +198,14 @@ creation_rules:
           - *courier_age
           - *msi_claw_age
           - *thinkbook_plus_hybrid_age
+          - *thinkbook_plus_hybrid_tpm_age
           - *surface_pro_8_age
           - *m920x_age
           - *hpe_microserver_age
           - *ms_r1_age
+          - *thor_age
+          - *nuc11_age
+          - *nuc9_age
           - *clerk_technician
           - *clerk_secretary
           - *multica_nixos_agent_age
@@ -204,12 +217,14 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
-          - *mac_studio_m2_ultra_age
           - *msi_claw_age
           - *thinkbook_plus_hybrid_age
+          - *thinkbook_plus_hybrid_tpm_age
           - *surface_pro_8_age
           - *m920x_age
           - *hpe_microserver_age
+          - *nuc11_age
+          - *nuc9_age
 
   # Per-clerk secrets — each clerk can only decrypt its own
   # - path_regex: secrets/clerks/default/.*
