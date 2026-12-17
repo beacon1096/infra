@@ -1,5 +1,7 @@
 # Strata：Titan RTX / A2000 推理实验
 
+> **历史归档声明**：本实验完成于 2026-10，**未使用** `sybil-solutions/inference-optimisation-skill`（revision `fda968e7fc1996aa23c67139c755fe541c9d4be0`）的受控测量流程。文中的双卡 NUC11（64 GiB + Titan RTX + A2000）拓扑已拆分并停用，本页仅保留历史溯源；拆分后的单卡实测见 [NUC11 推理](../../README.md) 与 [NUC9 推理](../../../nuc9/README.md)。
+
 2026-10-08 至 2026-10-09（Asia/Shanghai）实测：在 64 GiB 内存的 x86 NixOS 平台上，比较 Qwen3.8-Flash-Next 的 `IQ2_XS` 与 `IQ3_XXS`、单卡与两种双卡模式，以及 52 GiB 内存预算下的 resident 模式。随后验证 Titan 主推理、A2000 专家辅助的 128K 配置，包括长文本检索、长输出、短请求回归、持续运行和取消恢复。
 
 这是历史实验记录，不代表当前生产部署。数值、范围、文件哈希与资源采样汇总见 [results.json](results.json)。
@@ -327,11 +329,11 @@ systemd-run --user --scope -p MemoryMax=52G -p MemorySwapMax=0 \
 
 除承担复杂改动规划的大 dense 外，本地角色首先需要“足够胜任分配的工作”，不必统一追求难题榜单最高分。模型结构是这里的分工偏好，验收仍看任务本身。复杂目标、不完整计划或超出职责的问题应转交上层，而不是在快速响应层无限尝试。
 
-这与 [Agentic / models](../../agentic/models/README.md) 已有的能力不足或长时间不收敛时转交原则衔接。各角色的具体门槛、允许修正轮次与截止时间仍应在工作流评估前确定，不能从 Task avg 直接换算。
+这与 [Agentic / models](../../../../agentic/models/README.md) 已有的能力不足或长时间不收敛时转交原则衔接。各角色的具体门槛、允许修正轮次与截止时间仍应在工作流评估前确定，不能从 Task avg 直接换算。
 
 ### 从小型、可判分的材料起步
 
-已有 [Thor fixtures](../thor/benchmark/fixtures.json) 和 [held-out fixtures](../thor/benchmark/held-out.json) 可复用判分结构，无需先造一套覆盖所有能力的大 benchmark。以下是后续评估建议，**尚未作为 Strata 质量实验执行**：
+已有 [Thor fixtures](../../../thor/legacy/benchmark/fixtures.json) 和 [held-out fixtures](../../../thor/legacy/benchmark/held-out.json) 可复用判分结构，无需先造一套覆盖所有能力的大 benchmark。以下是后续评估建议，**尚未作为 Strata 质量实验执行**：
 
 | 用例 | 适用角色 | 可判分依据 / 复用起点 |
 | --- | --- | --- |
@@ -424,9 +426,9 @@ ssh -N -L 18880:127.0.0.1:8080 "$STRATA_SSH_TARGET"
 
 ## LiteLLM 接入准备
 
-客户端 alias 为 `strata/qwen3.8-flash-next`，对应 SC117 IQ3 helper、128K 上下文的文本聊天，默认思考 low。共享 [客户端模型表](../../../modules/home/beacoworks-models.nix) 声明 context 131072、output 4096，开放 reasoning 档位，不声明视觉能力；LiteLLM 输入预算为 122880，给输出预留 4096，并另留约 4K 给模板、工具和 token 估算误差。思考输出也计入回答预算，模板及工具开销应计入总上下文。
+客户端 alias 为 `strata/qwen3.8-flash-next`，对应 SC117 IQ3 helper、128K 上下文的文本聊天，默认思考 low。共享 [客户端模型表](../../../../../modules/home/beacoworks-models.nix) 声明 context 131072、output 4096，开放 reasoning 档位，不声明视觉能力；LiteLLM 输入预算为 122880，给输出预留 4096，并另留约 4K 给模板、工具和 token 估算误差。思考输出也计入回答预算，模板及工具开销应计入总上下文。
 
-新增 [strata-runtime](../../../packages/strata/runtime.nix) FHS 包只提供已准备 engine/venv 所需的 Python、CUDA runtime/cuBLAS、C++ runtime 和 CA 环境，不下载或打包模型。GGUF、pack、MTP、venv、配置和日志留在运行机器的磁盘上，不能将这些文件直接读入 Nix derivation。
+新增 [strata-runtime](../../../../../packages/strata/runtime.nix) FHS 包只提供已准备 engine/venv 所需的 Python、CUDA runtime/cuBLAS、C++ runtime 和 CA 环境，不下载或打包模型。GGUF、pack、MTP、venv、配置和日志留在运行机器的磁盘上，不能将这些文件直接读入 Nix derivation。
 
 主机侧准备为 systemd 管理的 loopback 服务，再通过 Tailnet TCP Serve 提供入口。NUC 使用 userspace Tailscale，不能照搬 Thor 的 `tailscale0` 地址绑定 socket。集群侧沿用 Tailscale Operator ExternalName Service，LiteLLM 只访问集群 Service DNS；主机访问地址和 Terraform 清单属于私有仓。
 

@@ -31,7 +31,7 @@ AstrBot 通过内置 openai 适配器连接共享 LiteLLM 的 `thor/qwen3.8-27b`
 
 现在两处都固定为低档：
 
-- 网关侧：`thor/qwen3.8-27b` 路由带默认 `chat_template_kwargs`（`enable_thinking: true`、`reasoning_effort: low`、`preserve_thinking: true`），声明于私有仓 `terraform/litellm-wanxiang/models.json`；任何不带思考参数的客户端都会命中。详见公共 infra 的 `docs/inference/thor/thor-inference.md`。
+- 网关侧：`thor/qwen3.8-27b` 路由带默认 `chat_template_kwargs`（`enable_thinking: true`、`reasoning_effort: low`、`preserve_thinking: true`），声明于私有仓 `terraform/litellm-wanxiang/models.json`；任何不带思考参数的客户端都会命中。详见公共 infra 的 `docs/inference/thor/legacy/thor-inference.md`。
 - AstrBot 侧：`cmd_config.json` 中该 provider 的 `custom_extra_body` 也显式写入同样的值。这是运行时状态，不在仓库或 Nix 中，重装系统或清数据会丢；丢失后仍由网关默认兜底。
 
 客户端自带 `chat_template_kwargs` 时覆盖网关默认（已验证），因此不影响显式控制档位的客户端。

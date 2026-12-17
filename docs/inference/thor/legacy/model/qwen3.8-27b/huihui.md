@@ -1,6 +1,6 @@
 # Huihui Qwen3.8-27B：NVFP4 试验与 DFlash2 性能剖析
 
-[Thor 概览](../../README.md)
+[Thor 概览](../../../README.md)
 
 试验日期：2026-09-12。
 

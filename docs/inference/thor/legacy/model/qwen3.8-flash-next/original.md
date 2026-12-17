@@ -1,6 +1,6 @@
 # Qwen3.8 Flash Next：NVFP4、CUDA Graph 与 MTP
 
-[Thor 概览](../../README.md) ·
+[Thor 概览](../../../README.md) ·
 [Lazycat 官方应用部署](../../../../../inventory/guanggu/lcmd/thor-apps/qwen3.8-flash-next.md)
 
 源码审查：部署修订版 `d03809008834124e80223c3482f2ddb59577a48f`。
@@ -579,7 +579,7 @@ BF16。初始 API 是仅绑定 loopback 的实验容器，并非持久化的机�
 
 Flash Next 仓库报告 Spark 上单流约为 48.7 tokens/s，八流聚合为 162.9 tokens/s。
 Lazycat 厂商技术负责人的博客给出了其自身硬件、模型和 workload 条件下的厂商适配结果。
-有关较新的 Thor 宣称数据，请参阅[厂商产品页快照](../../README.md#厂商公布的性能快照)；
+有关较新的 Thor 宣称数据，请参阅[厂商产品页快照](../../../README.md#厂商公布的性能快照)；
 两者都不是与本地 workload 的受控对比。
 
 ## 参考资料
@@ -611,16 +611,16 @@ target 为 `RadixArk/Qwen3.8-Flash-Next-NVFP4` 修订版
 从原应用缓存复制的 235 个文件共 133,414,193,791 bytes，已核对源 SHA-256 并回读副本。
 原系统盘以只读、`norecovery` 挂载，完成后卸载；源保持不变，没有重新下载。
 
-实现入口为 [flash-next.nix](../../../../../hosts/personal/fixed/thor/flash-next.nix)，
-参数见 [baseline.json](../../../../../hosts/personal/fixed/thor/flash-next/baseline.json)。
-同目录的 [run.sh](../../../../../hosts/personal/fixed/thor/flash-next/run.sh)、
-[prepare.sh](../../../../../hosts/personal/fixed/thor/flash-next/prepare.sh) 和
-[memwatch.sh](../../../../../hosts/personal/fixed/thor/flash-next/memwatch.sh)
+实现入口为 [flash-next.nix](../../../../../../hosts/personal/fixed/thor/flash-next.nix)，
+参数见 [baseline.json](../../../../../../hosts/personal/fixed/thor/flash-next/baseline.json)。
+同目录的 [run.sh](../../../../../../hosts/personal/fixed/thor/flash-next/run.sh)、
+[prepare.sh](../../../../../../hosts/personal/fixed/thor/flash-next/prepare.sh) 和
+[memwatch.sh](../../../../../../hosts/personal/fixed/thor/flash-next/memwatch.sh)
 负责启动、源码 overlay 和内存 guard；补丁来源及前后 SHA-256 见
-[manifest.json](../../../../../hosts/personal/fixed/thor/flash-next/manifest.json)。
-定向探测见 [head-probe.py](../../../../../hosts/personal/fixed/thor/flash-next/head-probe.py)、
-[head-gemm-probe.py](../../../../../hosts/personal/fixed/thor/flash-next/head-gemm-probe.py) 和
-[probe.py](../../../../../hosts/personal/fixed/thor/flash-next/probe.py)。
+[manifest.json](../../../../../../hosts/personal/fixed/thor/flash-next/manifest.json)。
+定向探测见 [head-probe.py](../../../../../../hosts/personal/fixed/thor/flash-next/head-probe.py)、
+[head-gemm-probe.py](../../../../../../hosts/personal/fixed/thor/flash-next/head-gemm-probe.py) 和
+[probe.py](../../../../../../hosts/personal/fixed/thor/flash-next/probe.py)。
 
 ### S0 配置与生命周期
 
@@ -817,11 +817,11 @@ CID marker 与 guard 均已回收，没有 memory-stop 锁，`MemAvailable` 恢�
 
 新增 [thinking-stability.json](../../benchmark/thinking-stability.json) 共 13 个 case：
 三道题各 off/low/medium 九项、两个 continuous ledger 和两个 continuous sequence。
-[thinking-probe.py](../../../../../hosts/personal/fixed/thor/flash-next/thinking-probe.py)
-只加载本地 tokenizer/Jinja；[test-thor-thinking.py](../../../../../utils/test-thor-thinking.py)
+[thinking-probe.py](../../../../../../hosts/personal/fixed/thor/flash-next/thinking-probe.py)
+只加载本地 tokenizer/Jinja；[test-thor-thinking.py](../../../../../../utils/test-thor-thinking.py)
 独立核对 oracle、配对输入和严格 checker。它们是新合成实验资产，不是历史结果。
 
-本轮 [benchmark client](../../../../../utils/benchmark-thor.py) 兼容 SGLang 的根级
+本轮 [benchmark client](../../../../../../utils/benchmark-thor.py) 兼容 SGLang 的根级
 `usage.reasoning_tokens`，仅接受严格非负整数，不接受 bool、浮点或字符串。根级与
 `completion_tokens_details.reasoning_tokens` 冲突时，reasoning / non-reasoning 拆分
 均为 null，`reasoning_tokens_source=conflict`；缺少有效 completion 总数时也不强行拆分。

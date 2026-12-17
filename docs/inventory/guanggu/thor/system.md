@@ -1,5 +1,6 @@
 # Thor 系统与固件
 
+[Thor 硬件性能基线](hardware-profile.md) ·
 [Thor 推理与模型实验](../../../inference/thor/README.md)
 
 设备为 Jetson AGX Thor T5000（SM110）。具体模型的运行时及性能观察见[模型实验索引](../../../inference/thor/README.md#模型与引擎)。

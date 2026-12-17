@@ -1,6 +1,6 @@
 # Qwen3.8-27B：原版 NVFP4 与推测解码
 
-[Thor 概览](../../README.md)
+[Thor 概览](../../../README.md)
 
 [官方懒猫微服应用部署与基准测试](../../../../../inventory/guanggu/lcmd/thor-apps/qwen3.8-27b.md)
 

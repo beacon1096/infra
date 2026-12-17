@@ -1,10 +1,10 @@
 # Qwen3.8-27B：Lazycat 应用部署与基准测试
 
 [Thor 概览](../../../../inference/thor/README.md) ·
-[本地 SGLang 部署与调优](../../../../inference/thor/model/qwen3.8-27b/sglang.md) ·
-[原版 NVFP4 本地实验](../../../../inference/thor/model/qwen3.8-27b/original.md)
+[本地 SGLang 部署与调优](../../../../inference/thor/legacy/model/qwen3.8-27b/sglang.md) ·
+[原版 NVFP4 本地实验](../../../../inference/thor/legacy/model/qwen3.8-27b/original.md)
 
-检查与试验日期：2026-09-18。本文记录一台 Thor T5000 上的 Lazycat 官方应用及预构建算力舱运行时；使用 Lazycat 检查点自行组装的 SGLang 部署另见 [sglang.md](../../../../inference/thor/model/qwen3.8-27b/sglang.md)。
+检查与试验日期：2026-09-18。本文记录一台 Thor T5000 上的 Lazycat 官方应用及预构建算力舱运行时；使用 Lazycat 检查点自行组装的 SGLang 部署另见 [sglang.md](../../../../inference/thor/legacy/model/qwen3.8-27b/sglang.md)。
 
 测试版本：
 
@@ -146,7 +146,7 @@ vLLM 警告称，在 16-token 推测窗口下，4,096 个调度 token 的上限�
 
 ## 单流测量
 
-三个提示词及输出上限与[此前的本地实验](../../../../inference/thor/model/qwen3.8-27b/original.md#方法与结果)一致。每种负载先进行一次 32-token 预热，然后执行三次测量请求。温度设为零，禁用思考，并提供固定种子。服务没有重置前缀缓存的路由，因此每次请求使用独立的 `cache_salt`，在保持提示词完全相同的同时避免缓存复用。解码速率按 `(completion tokens - 1) / (stream end - first content)` 计算。
+三个提示词及输出上限与[此前的本地实验](../../../../inference/thor/legacy/model/qwen3.8-27b/original.md#方法与结果)一致。每种负载先进行一次 32-token 预热，然后执行三次测量请求。温度设为零，禁用思考，并提供固定种子。服务没有重置前缀缓存的路由，因此每次请求使用独立的 `cache_salt`，在保持提示词完全相同的同时避免缓存复用。解码速率按 `(completion tokens - 1) / (stream end - first content)` 计算。
 
 | 负载 | 输出上限 | 解码速率 | 中位数 | 首个内容延迟中位数 | DFlash 接受 / 提议 token |
 | --- | ---: | --- | ---: | ---: | ---: |
@@ -341,6 +341,6 @@ token 来自 Prometheus 计数器增量。
 
 ## 参考资料
 
-- [本地 SGLang 部署与调优（Lazycat 检查点）](../../../../inference/thor/model/qwen3.8-27b/sglang.md)
-- [此前的本地原版 NVFP4 实验](../../../../inference/thor/model/qwen3.8-27b/original.md)
+- [本地 SGLang 部署与调优（Lazycat 检查点）](../../../../inference/thor/legacy/model/qwen3.8-27b/sglang.md)
+- [此前的本地原版 NVFP4 实验](../../../../inference/thor/legacy/model/qwen3.8-27b/original.md)
 - [厂商公布的性能快照](../../../../inference/thor/README.md#厂商公布的性能快照)

@@ -1,6 +1,6 @@
 # Qwen3.8-27B：使用 Lazycat 检查点的本地 SGLang
 
-[Thor 概览](../../README.md) ·
+[Thor 概览](../../../README.md) ·
 [官方 Lazycat 应用部署与基准测试](../../../../../inventory/guanggu/lcmd/thor-apps/qwen3.8-27b.md) ·
 [原版 NVFP4 本地实验](original.md)
 
@@ -350,4 +350,4 @@ SGLang 在 1.7–1.9 秒内直接加载了量化草稿模型。由于融合的 D
 
 - [官方 Lazycat 应用部署与基准测试](../../../../../inventory/guanggu/lcmd/thor-apps/qwen3.8-27b.md)
 - [此前的本地原版 NVFP4 实验](original.md)
-- [厂商公布的性能快照](../../README.md#厂商公布的性能快照)
+- [厂商公布的性能快照](../../../README.md#厂商公布的性能快照)

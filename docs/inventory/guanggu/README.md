@@ -11,3 +11,5 @@
 - [懒猫微服本体](lazycat-microserver.md)
 - [懒猫 AI Pod（LC-X5 / Jetson T5000）](lazycat-aipod/README.md)
 - [Thor 系统与固件记录](thor/system.md)
+- [Thor 硬件性能基线（带宽 / 算力 / 存储）](thor/hardware-profile.md)
+- [NUC11 硬件性能基线（带宽 / 算力 / PCIe）](nuc11/hardware-profile.md)
