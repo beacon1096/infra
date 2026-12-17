@@ -64,6 +64,19 @@ let
     export XDG_CACHE_HOME=/var/cache/quickshell-greeter
     export XDG_CONFIG_HOME="''${XDG_RUNTIME_DIR:-/tmp}/quickshell-greeter"
     mkdir -p "$XDG_CONFIG_HOME"
+    ${lib.optionalString (cfg.drmDevices != [ ]) ''
+      # wlroots splits WLR_DRM_DEVICES on ':', so resolve symlinks (including PCI by-path) to /dev/dri/cardN.
+      resolved_drm_devices=()
+      for drm_device in ${lib.escapeShellArgs cfg.drmDevices}; do
+        if resolved_device=$(readlink -f "$drm_device") && [ -e "$resolved_device" ]; then
+          resolved_drm_devices+=("$resolved_device")
+        fi
+      done
+      if [ "''${#resolved_drm_devices[@]}" -gt 0 ]; then
+        WLR_DRM_DEVICES=$(IFS=:; printf '%s' "''${resolved_drm_devices[*]}")
+        export WLR_DRM_DEVICES
+      fi
+    ''}
     exec ${pkgs.dbus}/bin/dbus-run-session ${pkgs.sway}/bin/sway ${lib.escapeShellArgs cfg.swayExtraArgs} --config ${swayConfig}
   '';
 in
@@ -108,6 +121,13 @@ in
       default = lib.optional (lib.elem "nvidia" config.services.xserver.videoDrivers) "--unsupported-gpu";
       defaultText = lib.literalExpression ''lib.optional (lib.elem "nvidia" config.services.xserver.videoDrivers) "--unsupported-gpu"'';
       description = "Additional Sway arguments; acknowledge NVIDIA drivers to suppress the greeter warning.";
+    };
+
+    drmDevices = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "/dev/dri/by-path/pci-0000:00:02.0-card" ];
+      description = "Ordered DRM card paths exported to Sway via WLR_DRM_DEVICES (symlinks are resolved at launch so PCI by-path colons are not split).";
     };
 
     defaultUser = lib.mkOption {

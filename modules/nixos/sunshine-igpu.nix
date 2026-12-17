@@ -64,6 +64,20 @@ let
   '';
 in
 {
+  imports = [
+    ./quickshell-greeter.nix
+  ];
+
+  # Pin compositors to the Intel iGPU even when BIOS marks the discrete GPU as boot_vga;
+  # udev provides a colon-free symlink because Aquamarine splits AQ_DRM_DEVICES on ':'.
+  services.udev.extraRules = ''
+    ACTION!="remove", SUBSYSTEM=="drm", ENV{DEVTYPE}=="drm_minor", KERNEL=="card*", KERNELS=="0000:00:02.0", DRIVERS=="i915|xe", SYMLINK+="dri/intel-igpu"
+  '';
+
+  beacoworks.quickshell-greeter.drmDevices = lib.mkDefault [
+    "/dev/dri/by-path/pci-0000:00:02.0-card"
+  ];
+
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
@@ -95,7 +109,12 @@ in
   # Apply the 1080p@120 default via connector name on Hyprland startup rather than
   # a static desc: monitor rule (static desc: rules in hyprland.conf take precedence
   # over runtime keyword monitor updates on Hyprland 0.55).
-  home-manager.users.beacon.wayland.windowManager.hyprland.settings.exec-once = [
-    "${sunshineHyprlandMode} reset"
-  ];
+  home-manager.users.beacon.wayland.windowManager.hyprland.settings = {
+    env = [
+      "AQ_DRM_DEVICES,/dev/dri/intel-igpu"
+    ];
+    exec-once = [
+      "${sunshineHyprlandMode} reset"
+    ];
+  };
 }
