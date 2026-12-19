@@ -17,7 +17,7 @@ Paseo 迭代很快：`v0.3.1` 发布于 2026-08-09，`v0.9.2` 已是 2026-09-24�
 
 ## 下游补丁（已退役）
 
-Pi RPC 曾把 `agent_end` 误认为整个回合已结束；此时新输入可能被拒绝为 `Agent is already processing`，后台完成唤醒和取消也存在竞态。修复思路是缓存 `agent_end` 消息，等 `agent_settled` 再完成回合；后续输入走 `followUp`，中断前清空排队消息，并延长 abort 确认窗口。问题和验证见 [Pi 调查记录](../../harness/research.md#paseo-rpc-兼容修正2026-09-15)。
+Pi RPC 曾把 `agent_end` 误认为整个回合已结束；此时新输入可能被拒绝为 `Agent is already processing`，后台完成唤醒和取消也存在竞态。修复思路是缓存 `agent_end` 消息，等 `agent_settled` 再完成回合；后续输入走 `followUp`，中断前清空排队消息，并延长 abort 确认窗口。当前 `pi-exec` 与 Paseo 的边界见 [exec 设计](../../harness/tools/exec/README.md#与-paseo-rpc-的边界)。
 
 上游 `v0.9.2` 已自行实现同一语义：`agent_settled` 进入 `PiAgentSessionEvent`，`interrupt()` 在 `abort` 前先调 `clearQueue()`，回合边界收敛到 `handleTurnBoundaryEvent`，停止类命令走新的 `requestStopWork` 传输路径。私有仓升级到 `v0.9.2` 时同步删除了本地补丁副本和对应的 `checks.paseo-pi-rpc` 回归测试。
 

@@ -12,4 +12,4 @@ Coder 的 `coding-agent` 模板位于 `wanxiang/kubernetes/apps/development/code
 
 工作区启动时挂载运行所需凭据、Git SSH 和模型入口；具体授权由 Secret 与工作区模板控制，不在本文复制凭据内容。执行中的 agent 应先确认当前工单、运行 ID 和目录，再对代码或其他资源操作；不能因为同一工作区里有未提交改动，就推断它们属于自己的任务。
 
-2026-09 的 [Pi 接入记录](../../harness/research.md#coder-与-multica-部署2026-09-14)确认过 Multica → Pi → LiteLLM → Thor 的一次工具调用链路；这是当时的一次验收，不保证所有模型或当前工作区均在线。Daemon 的任务内身份和 CLI 细节见 [任务执行](task-exec-flow.md)。
+Multica 与 Pi 的职责边界见 [Pi 的职责与实现边界](../../harness/pi.md)，Daemon 的任务内身份和 CLI 细节见 [任务执行](task-exec-flow.md)。

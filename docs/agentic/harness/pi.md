@@ -1,23 +1,42 @@
-# Pi 的职责与配置取向
+# Pi 的职责与实现边界
 
-2026-09-13 至 14 日的本机 Codex 会话讨论了 Pi harness 的边界。目标是让 Pi 承担模型和基本工具的执行，不在 Pi 内再造一套任务平台。
+Pi 只承担单次运行内的模型调用和基本工具执行，不在 Pi 内再造一套工单或消息平台。
 
-- 长程任务、工单、长期 Agent 身份和交接由 Multica 管理；Coder workspace 承载执行环境。
-- 个人设备上的临时任务由 Paseo 选择设备、harness 和模型。
-- 未来的 IM Agent 也尽量由上层平台管理身份和消息入口，不把部署位置或聊天平台绑定进 Pi 配置。因此暂不引入 `pi-messenger`。
+## 平台分工
 
-工具取向：编辑先使用 Pi 默认实现；基本子代理沿 `pi-subagents` 方向评估；todo 主要让人看到当前安排，跨会话计划和拆分仍交给 Multica；搜索、抓取和 MCP 按实际需求接入，不因服务已部署就认定模型可调用。exec 的交互语义单列在 [exec.md](exec.md)。
+- Multica 管理长期 Agent 身份、工单、父子阶段协同和跨运行交接。
+- Coder 工作区提供持久化目录与隔离的执行环境。
+- Paseo 承接个人设备和临时工作区上的交互式会话，选择设备、运行时与模型。
+- 未来接入聊天软件的 Agent 由上层平台管理身份与入口，不把聊天平台绑定进 Pi 配置。
 
-这些是架构选择，不表示每项工具均已启用。具体配置与试用记录见 [Pi harness 调查与试用记录](research.md)；模型响应被截断或手动中断后的历史重放见 [turn-replay.md](turn-replay.md)。
+| 职责 | Pi | 上层平台（Multica / Paseo） |
+| --- | --- | --- |
+| 目标与范围 | 记住当前运行的目标、验收条件与局部返回点 | 管理需求、工单关系、负责人和最终验收 |
+| 任务拆分 | 分解当前执行步骤，超范围依赖时给出拆单建议 | 创建或复用工单、关联依赖并指派运行 |
+| 并行执行 | 通过子代理处理边界明确、结果回流当前会话的子任务 | 调度可独立交付、重试或审核的运行 |
+| 外部等待 | 持久化检查点并明确阻塞原因，不在一次性 CLI 中无限空等 | 等待依赖完成或人工审批，再触发后续运行 |
+| 交付收尾 | 提交修改、运行验证并汇报剩余问题 | 决定工单审核、合并和关闭 |
 
-## 实现边界
+Multica 的 Pi 适配器按每次运行启动独立的 `pi -p --mode json --session <file>` 进程，不维持常驻 RPC，也没有通用的运行中挂起（live-run park）或任意依赖图调度。跨运行依赖只应通过平台工单与检查点衔接，而不是在 Pi 本地复制调度器。
 
-通用实现位于公开仓的 [Pi Home Manager 模块](../../../modules/home/pi.nix)：包括异步 exec、中断标记、web-access 打包和运行时设置。模型 API 地址、密钥及 Tavily 密钥从运行环境或私有仓的 SOPS 解密文件读取，不写入公开仓或 Nix store。搜索端点和模型清单可公开审查，但私有主机拓扑、浏览器 Cookie 权限和工作区部署仍由私有配置决定。
+## 实现边界与版本
 
-目前 private flake 锁定的是此前的公开仓修订；公开模块在审查、提交并更新该输入前，不替换私有仓正在使用的 Pi 实现。
+公开配置位于 [Pi Home Manager 模块](../../../modules/home/pi.nix)，通过 `flake.nix` 的 `pi-nixpkgs` 输入锁定 Pi `1.10.0`。模块提供以下通用能力。
 
-## MCP 与 Code Mode
+- 异步命令执行扩展 [pi-exec](../../../modules/home/pi-exec/extension.ts) 及真实 CLI 回归套件 [smoke.py](../../../modules/home/pi-exec/tests/smoke.py)。
+- 中断标记扩展 [pi-turn-aborted](../../../modules/home/pi-turn-aborted/extension.ts)。
+- 固定版本的联网扩展 [pi-web-access](../../../modules/home/pi-web-access/package.nix)（`0.28.0`）。
+- 共享 MCP 清单与本地 LiteLLM provider 注册，运行时凭据从环境变量或 SOPS 解密文件读取，不写入公开仓或 Nix store。
+- 请求空闲超时与重试策略在激活阶段写入 `~/.pi/agent/settings.json`，私有仓可在主机层覆盖模型清单与端点。
 
-Pi 的内置 MCP 读取 Home Manager 由[共享 MCP 清单](../../../modules/home/mcp.nix)生成的 `~/.pi/agent/mcp.json`。共享条目通过 Nix 修改，不在 `/mcp` 中改写此文件；凭据仍在运行时从环境读取。Paseo 自带的工具由 daemon 按会话注入，不写入此清单。
+私有仓的 flake 输入独立锁定公开仓提交。公开模块修改在审查、提交并更新私有仓输入前，不会自动替换私有主机的运行配置。
 
-默认保留 [Pi 的 Code Mode](https://docs.pi.dev/latest/mcp#control-tool-exposure)。如要关掉它但保留 MCP，在用户或项目设置的 `extensions` 中加入 `-builtin:codemode`，并用 `defaultTools` 的 `+tool_search` 保留按需发现；也可将少量常用工具设为 `direct`，无需生成 JavaScript。关闭后用实际工具调用验证，不只看 `/mcp` 是否列出服务器。
+## Provider 选择
+
+模型网关接入保持本地 Nix 生成的 `litellm.ts` 扩展，暂不替换为 `pi-provider-litellm`。
+
+- Pi 与 OpenCode 共用仓库内维护的模型表，上下文窗口、输出上限和模态声明明确可控。
+- `pi-provider-litellm` 的自动发现优先请求 `/model/info`，但当前 Agent key 对该接口返回 403，回退到 `/v1/models` 无法可靠提供上下文与输出预算。
+- 当前不需要额外的登录 SSO 或网关侧 MCP 管理层，避免两套扩展同时注册同名 `litellm` provider。
+
+工具层面的具体取舍见 [exec 设计](tools/exec/README.md) 与 [工具目录](README.md#工具与取舍)，截断与中断回合的重放排查见 [截断与中断回合的重放](agent-loop/turn-replay.md)。
