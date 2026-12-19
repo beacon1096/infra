@@ -1,8 +1,6 @@
 { lib, runCommand, python3, pi-coding-agent }:
 
 let
-  # `logcap` writes a 64 MiB log to prove the cap holds; it is the one case not
-  # worth its runtime on every push. Everything else runs.
   cases = [
     "success"
     "failure"
@@ -16,8 +14,12 @@ let
     "tree"
     "status"
     "truncate"
+    "progress_head_tail"
     "rpc"
     "abort"
+    "abort_resume"
+    "error_resume"
+    "restart_recovery"
   ];
 in
 runCommand "pi-exec-smoke"
