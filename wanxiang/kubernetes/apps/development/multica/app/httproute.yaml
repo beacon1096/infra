@@ -20,6 +20,12 @@ spec:
         - path:
             type: Exact
             value: /readyz
+        - path:
+            type: Exact
+            value: /ws
+        - path:
+            type: Exact
+            value: /collab
       backendRefs:
         - name: multica-backend
           port: 8080

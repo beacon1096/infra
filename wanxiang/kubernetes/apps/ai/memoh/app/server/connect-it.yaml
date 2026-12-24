@@ -22,7 +22,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: connect-it
-          image: ghcr.io/felinics/connect-it@sha256:2abdde02b40874452123c6adb9b30e4178a1e734de7987ca48e8d67e0fd5ad8e
+          image: ghcr.io/felinics/connect-it:0.3.3@sha256:0f5080281ec950b618a7daf06ed851a5eaf757b3f9b4530b5c04e6ec34f4e627
           env:
             - name: DATABASE_URL
               valueFrom:

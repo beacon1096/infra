@@ -24,6 +24,7 @@ let
     in
     if path != null then "{file:${path}}" else "{env:${env}}";
   inherit (import ./beacoworks-models.nix { inherit lib; }) beacoworksModels piModels;
+  multicaCli = pkgs.callPackage ../../packages/multica-cli { };
   kdocsCliVersion = "2.5.17";
   kdocsCliTargets = {
     x86_64-linux = {
@@ -167,7 +168,7 @@ in
       spec-kit
       openspec
       gh
-      multica-cli
+      multicaCli
       tea
       # Bare binary (no HM module); MCP config comes from ./mcp.nix (~/.cursor/mcp.json).
       llm-agents.cursor-agent

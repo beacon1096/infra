@@ -12,7 +12,7 @@ Multica 负责工单、任务运行和 Agent 身份；Coder 提供 `/home/coder/
 
 ## CLI 与身份边界
 
-工作区镜像固定安装 `multica` CLI `0.6.1`。仓库启动脚本明确使用 `multica daemon start` 和 `multica daemon status`。Multica 上游 [CLI 文档](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/cli.mdx)还列出工单查询、评论、状态、运行记录、Agent 和 Autopilot 等命令；该页面跟随上游 `main`，不能直接证明本地固定版本支持每项子命令。任务中需要操作时，先在同一工作区运行 `multica --version` 与相应的 `multica <命令> --help`，优先使用结构化输出，不将模型生成的任意参数拼成高权限命令。
+工作区镜像固定安装 `multica` CLI `0.17.3`（与万象服务端版本同步）。仓库启动脚本明确使用 `multica daemon start` 和 `multica daemon status`。Multica 上游 [CLI 文档](https://github.com/multica-ai/multica/blob/main/apps/docs/content/docs/cli.mdx)还列出工单查询、评论、知识库文档（`multica doc`）、状态、运行记录、Agent 和 Autopilot 等命令；该页面跟随上游 `main`，任务中需要操作时仍先在同一工作区运行 `multica --version` 与相应的 `multica <命令> --help`，优先使用结构化输出，不将模型生成的任意参数拼成高权限命令。
 
 Multica 的 Pi 适配器按每次运行启动独立 CLI 进程而非驻留 RPC，平台操作通过任务作用域的环境身份与 `multica` CLI/API 完成。具体分工与边界见 [Pi 的职责与实现边界](../../harness/pi.md#平台分工)，不在此编造任务专属目录布局。
 

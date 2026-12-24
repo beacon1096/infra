@@ -11,13 +11,9 @@ spec:
   values:
     existingSecret: multica-secrets
 
-    images:
-      backend:
-        repository: forgejo.beaco.works/infrastructure/nix-fleet/multica-backend
-        # The chart renders `repository:tag` (no digest field), so pin the
-        # immutable infra-private publisher tag (BEACO-219); it maps to digest
-        # sha256:7925984b2b55afd7385592cba41c606e592124969c93ff793aea66d8d0849dd6.
-        tag: private-2e3ea585612c8568e27e428dde81b5c15c2bad6a-infra-95c14967c35e4e1467191b81d61b439d1b77469c
+    # Upstream v0.17.3 already incorporates the webhook delivery dedup lock
+    # (server/internal/service/autopilot.go), so we use the chart's default
+    # upstream images (ghcr.io/multica-ai/multica-{backend,web,collab}:v0.17.3).
 
     postgres:
       external:
@@ -56,9 +52,15 @@ spec:
         limits:
           memory: 1Gi
 
+    # Requires COLLAB_SECRET in existingSecret (multica-secrets).
+    collab:
+      enabled: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+
     ingress:
       enabled: false
-
-    monitoring:
-      prometheusRule:
-        enabled: false

@@ -20,7 +20,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: web
-          image: docker.io/memohai/web:1.0.2@sha256:65c4087f6a2ef795f26e09b37c713f5dbfbabdbefc790be1332d8640a1db6c0d
+          image: docker.io/memohai/web:1.0.3@sha256:a4e0aa92f37a7a811d958f68f77abf31d94882d499d3a5d371772483a9998fc9
           env:
             - name: MEMOH_SERVER_UPSTREAM
               value: memoh-server.ai.svc.cluster.local:8080

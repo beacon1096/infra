@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: memoh-migrate-1-0-2
+  name: memoh-migrate-1-0-3
   namespace: ai
   labels:
     app.kubernetes.io/part-of: memoh
@@ -17,7 +17,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: migrate
-          image: docker.io/memohai/server:1.0.2@sha256:84af19aac19ac5eb7d715d88567c44f5911e638d06678966a39f5e68c92c0ccc
+          image: docker.io/memohai/server:1.0.3@sha256:1f9fa1c7dba113746fd4ccadcb10debdee91c982e8bde110ea1897ab9ddfe345
           command: [/app/memoh-server, migrate, up]
           volumeMounts:
             - name: config

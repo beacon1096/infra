@@ -334,9 +334,10 @@
         # Single fleet-wide definition, also consumed by infra-private's
         # coding-agent image via inputs.infra.packages.x86_64-linux.talosctl.
         talosctl = pkgs.callPackage ./packages/talosctl { };
+        multica-cli = pkgs.callPackage ./packages/multica-cli { };
       in {
       inherit (pkgs) tailscale;
-      inherit talosctl;
+      inherit talosctl multica-cli;
       terraform-provider-stalwart = stalwartProvider "x86_64-linux";
 
       # Direct aliases let the observability harness resolve each tool through
@@ -459,12 +460,31 @@
         echo "talosctl-version-sync OK: $expected" > "$out"
       '';
 
+    # Keep the pinned multica CLI in step with the Wanxiang Multica Helm chart.
+    checks.x86_64-linux.multica-cli-version-sync =
+      let
+        pkgs = fleetPkgs "x86_64-linux";
+      in
+      pkgs.runCommand "multica-cli-version-sync" {
+        nativeBuildInputs = with pkgs; [ gnugrep gnused ];
+        ocirepo = ./wanxiang/kubernetes/apps/development/multica/app/ocirepository.yaml;
+        expected = self.packages.x86_64-linux.multica-cli.version;
+      } ''
+        actual="$(grep -E '^[[:space:]]*tag:' "$ocirepo" | head -n1 | sed -E 's/^[^:]*:[[:space:]]*//' | tr -d '[:space:]')"
+        if [ "$actual" != "$expected" ]; then
+          echo "multica-cli-version-sync: package $expected != multica ocirepository tag $actual" >&2
+          exit 1
+        fi
+        echo "multica-cli-version-sync OK: $expected" > "$out"
+      '';
+
     packages.aarch64-linux = {
       inherit (fleetPkgs "aarch64-linux") tailscale;
 
       terraform-provider-stalwart = stalwartProvider "aarch64-linux";
 
       talosctl = (fleetPkgs "aarch64-linux").callPackage ./packages/talosctl { };
+      multica-cli = (fleetPkgs "aarch64-linux").callPackage ./packages/multica-cli { };
 
       r8127-mac-diagnostics =
         self.nixosConfigurations.thor.config.boot.kernelPackages.callPackage ./packages/r8127 {
@@ -493,6 +513,8 @@
     packages.aarch64-darwin.omlx = (fleetPkgs "aarch64-darwin").callPackage ./packages/omlx { };
     packages.aarch64-darwin.talosctl = (fleetPkgs "aarch64-darwin").callPackage ./packages/talosctl { };
     packages.x86_64-darwin.talosctl = (fleetPkgs "x86_64-darwin").callPackage ./packages/talosctl { };
+    packages.aarch64-darwin.multica-cli = (fleetPkgs "aarch64-darwin").callPackage ./packages/multica-cli { };
+    packages.x86_64-darwin.multica-cli = (fleetPkgs "x86_64-darwin").callPackage ./packages/multica-cli { };
     packages.aarch64-darwin.terraform-provider-stalwart = stalwartProvider "aarch64-darwin";
 
     packages.aarch64-darwin.common-darwin-closure =
