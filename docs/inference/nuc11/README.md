@@ -13,6 +13,12 @@
   - [理论天花板与检查点分析](qwen4-35b-a3b/theory.md)
   - [受控实验记录与 10/10 门禁](qwen4-35b-a3b/experiments.md)（含第一阶段 `b0 → e16` 16 轮 hill-climb，以及路线 A Strata `0.1.83` 与路线 B ExLlamaV3 `v1.7.4` `EXL3 4.0 bpw` 的正面同口径对比）
 
+## 候选评测记录（未替换线上 `Qwen4-35B-A3B`）
+
+- **`Muse-Glimmer-1.5-30B`（`GSQ-RCO-IQ3_XXS` + `DFlash-2` + `mmproj-Q8_0` + 去拒答 LoRA）**：2026-12-24 完成 `strata-glimmer` `v0.2.41` 与 `llama.cpp` `3eb48dc` 同机评测。`llama.cpp` 全面胜出（冷启 `5.06 s`，峰值显存 `18.92 GiB`，宿主机内存 `8.8 GiB`，同时支持 GPU 视觉、`512K` 统一显存池、三路会话加标题 `99.9%` 缓存命中，`c1` 中位 `39.75 tok/s`，Python `n_max=8` 达 `51.18 tok/s`，`c2 = 45.87 tok/s`，`4K / 92K` 冷 Prefill `884 / 672 tok/s`）。因 Turing `sm_75` 上稠密 30B 中文流式解码为 `25 至 32 tok/s`、明显慢于现役 `Qwen4-35B-A3B`（`143.6 tok/s`），当前保留记录、暂不切换线上服务。
+  - [理论天花板与显存适配分析](muse-glimmer-1.5-30b/theory.md)
+  - [双引擎受控实验记录](muse-glimmer-1.5-30b/experiments.md)
+
 ## 历史文档归档（`legacy/`，未使用 `inference-optimisation-skill`）
 
 - [Strata / Titan RTX 与 A2000 历史实验](legacy/strata/README.md)。2026-10 在旧双卡 64 GiB 拓扑上测试 `Qwen3.8-Flash-Next` 的历史记录。原双卡拓扑已拆分并停用，仅保留溯源，不作为当前性能基线。
