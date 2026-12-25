@@ -16,6 +16,9 @@ spec:
     kind: OCIRepository
     name: coder
   interval: 1h
+  # Upstream multi-arch ghcr.io/coder/coder image can take ~5m on first Zot
+  # on-demand sync; give Helm upgrade headroom beyond the 5m default.
+  timeout: 10m
   values:
     coder:
       # Upstream v2.40.4 incorporates the resource allow-list SQL fix
