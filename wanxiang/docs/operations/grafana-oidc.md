@@ -8,7 +8,7 @@ separate Kustomize overlays.
 
 ## Fixed contract
 
-- Authentik chart: `2026.8.7`.
+- Authentik chart: `2026.11.1`.
 - Authentik provider: `Grafana @ Beacoworks`, confidential client, client ID
   `grafana`, application slug `grafana`.
 - Redirect URI: `https://grafana.beaco.works/login/generic_oauth` with strict
@@ -56,7 +56,7 @@ Authentik or change identity objects, so an operator must retain the read-only
 export and approval record alongside the activation review.
 
 The repository checks are static Blueprint/YAML checks and disconnected
-Kustomize renders. They do not exercise the Authentik 2026.8.7 serializer,
+Kustomize renders. They do not exercise the Authentik 2026.11.1 serializer,
 decrypt a Secret, or perform a live browser login; the serializer and browser
 acceptance remain live-cluster checks.
 

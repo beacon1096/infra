@@ -17,5 +17,5 @@ spec:
   interval: 1h
   url: oci://zot.registry.svc.cluster.local:5000/charts/authentik
   ref:
-    tag: 2026.8.7
+    tag: 2026.11.1
   insecure: true
