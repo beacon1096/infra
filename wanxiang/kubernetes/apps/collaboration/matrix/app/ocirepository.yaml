@@ -1,7 +1,7 @@
 ---
 # Pre-pushed from `https://ananace.gitlab.io/charts`:
-#   helm pull ananace/matrix-synapse --version 3.12.22
-#   helm push matrix-synapse-3.12.22.tgz oci://zot.registry.svc.cluster.local:5000/charts --plain-http
+#   helm pull ananace/matrix-synapse --version 3.12.45
+#   helm push matrix-synapse-3.12.45.tgz oci://zot.registry.svc.cluster.local:5000/charts --plain-http
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -10,5 +10,5 @@ spec:
   interval: 1h
   url: oci://zot.registry.svc.cluster.local:5000/charts/matrix-synapse
   ref:
-    tag: 3.12.22
+    tag: 3.12.45
   insecure: true

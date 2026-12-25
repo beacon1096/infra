@@ -19,7 +19,7 @@ spec:
   interval: 1h
   values:
     image:
-      tag: "1.37.0-alpine"
+      tag: "1.38.0-alpine"
 
     # Single replica — vaultwarden's sqlite backend doesn't support
     # concurrent writers (`sqlite3` with WAL is single-writer), so HA
