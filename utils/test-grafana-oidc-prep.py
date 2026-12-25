@@ -198,8 +198,8 @@ def main() -> None:
     if blueprint["version"] != 1:
         fail("unexpected blueprint version")
     auth_chart = load(AUTH_APP / "ocirepository.yaml")
-    if auth_chart["spec"]["ref"]["tag"] != "2026.2.2":
-        fail("the Blueprint contract must be reviewed against Authentik chart 2026.2.2")
+    if auth_chart["spec"]["ref"]["tag"] != "2026.5.6":
+        fail("the Blueprint contract must be reviewed against Authentik chart 2026.5.6")
     if blueprint["context"] != {
         "client_id": ["AUTHENTIK_GRAFANA_OIDC_CLIENT_ID", None],
         "client_secret": ["AUTHENTIK_GRAFANA_OIDC_CLIENT_SECRET", None],
