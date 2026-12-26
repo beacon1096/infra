@@ -219,13 +219,6 @@
           nurOverlay
           sops-nix.darwinModules.sops
           ./hosts/personal/beacon-mac-mini-m4/configuration.nix
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/home.nix;
-          }
         ];
       };
 
