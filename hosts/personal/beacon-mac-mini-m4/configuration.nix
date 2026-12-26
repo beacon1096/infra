@@ -1,7 +1,7 @@
 # beacon-mac-mini-m4 — minimal maintenance fallback only.
 # sing-box (TUN) + tailscale-userspace are added by the private flake.
 # No forgejo-runner, comin, oMLX, home-manager, or CI/build role.
-{ ... }:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -12,6 +12,16 @@
 
   nixpkgs.hostPlatform = "aarch64-darwin";
   nix.settings.trusted-users = [ "@admin" ];
+
+  programs.zsh.enable = true;
+  environment.systemPackages = with pkgs; [
+    curl
+    git
+    jq
+    ripgrep
+    tmux
+    vim
+  ];
 
   networking.hostName = "beacon-mac-mini-m4";
   # GitOps + 运维 runtime root SSH access (BEACO-2).
@@ -26,6 +36,7 @@
   system.activationScripts.extraActivation.text = ''
     install -d -m 700 /var/root/.ssh
     printf '%s\n' \
+      'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGzeQXE4+OHN5k3aVjsJ4rfW4Luy5W+ckm0gh2bbkpmM cardno:20_499_295' \
       'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBwxZlOGdS5wy5dWPvAaI7d0dXt9+aGz+p8XTzZG+y6Q multica-gitops-push' \
       > /var/root/.ssh/authorized_keys
     chmod 600 /var/root/.ssh/authorized_keys

@@ -1,6 +1,8 @@
 { config, inputs, lib, ... }:
 
 {
+  # NixOS 27.05+ includes a built-in bootvine module; keep the pinned flake module authoritative.
+  disabledModules = [ "services/system/bootvine.nix" ];
   imports = [ inputs.bootvine.nixosModules.default ];
 
   options.beacoworks.bootvine.enable = lib.mkEnableOption "the Bootvine boot screen";

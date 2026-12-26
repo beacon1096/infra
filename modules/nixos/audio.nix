@@ -1,5 +1,5 @@
 # Audio — PipeWire (replaces PulseAudio)
-{ ... }:
+{ lib, pkgs, ... }:
 
 {
   # Disable PulseAudio (conflicts with PipeWire)
@@ -9,7 +9,7 @@
   services.pipewire = {
     enable = true;
     alsa.enable = true;
-    alsa.support32Bit = true;   # needed for 32-bit games
+    alsa.support32Bit = lib.mkDefault pkgs.stdenv.hostPlatform.isx86_64;
     pulse.enable = true;        # PulseAudio compatibility
     wireplumber.enable = true;  # session manager
   };

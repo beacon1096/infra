@@ -36,15 +36,17 @@ in
     ++ lib.optionals pkgs.stdenv.isLinux [
       paseoDesktop
       warp-terminal
-      usbimager
-      woeusb
       writedisk
-      unetbootin
-      bootiso
       bambu-studio
       orca-slicer
       unstablePkgs.antigravity-ide-fhs
       antigravityCli
+    ]
+    ++ lib.optionals (pkgs.stdenv.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
+      usbimager
+      woeusb
+      unetbootin
+      bootiso
     ]
     ++ lib.optionals pkgs.stdenv.isDarwin [
       unstablePkgs.antigravity-ide

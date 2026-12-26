@@ -11,6 +11,7 @@
 
 let
   atticPushHosts = [
+    "beacon-mac-mini-m4"
     "msi-claw"
     "surface-pro-8"
     "m920x"
@@ -33,7 +34,7 @@ in
     ../../../modules/nixos
   ];
 
-  beacoworks.remoteBuilder.enableArm = true;
+  beacoworks.remoteBuilder.enableArm = lib.mkDefault true;
 
   # Extra packages (base packages are in modules/common/packages.nix)
   sops.secrets."nix/attic/push-token" = lib.mkIf atticPushEnabled {

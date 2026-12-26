@@ -98,7 +98,7 @@ in
 
     # Force smaller or thermally constrained machines to offload Linux builds
     # to the remote builder instead of compiling locally.
-    settings.max-jobs = lib.mkIf (config.networking.hostName != builderName) 0;
+    settings.max-jobs = lib.mkIf (config.networking.hostName != builderName) (lib.mkDefault 0);
 
     buildMachines =
       lib.optionals (config.networking.hostName != builderName) (

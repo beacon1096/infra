@@ -24,10 +24,14 @@ let
   };
 in
 {
-  home.packages = lib.optionals pkgs.stdenv.isLinux [
-    qq
-    wechat
-    pkgs.fluffychat
-    pkgs.telegram-desktop
-  ];
+  home.packages =
+    lib.optionals (pkgs.stdenv.isLinux && pkgs.stdenv.hostPlatform.isx86_64) [
+      # Tencent CDN returns 404 for the pinned QQ 3.2.35 arm64 .deb.
+      qq
+    ]
+    ++ lib.optionals pkgs.stdenv.isLinux [
+      wechat
+      pkgs.fluffychat
+      pkgs.telegram-desktop
+    ];
 }

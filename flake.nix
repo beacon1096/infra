@@ -12,6 +12,13 @@
       inputs.nixpkgs.follows = "nixpkgs-thor";
     };
 
+    # Aurora Silicon NixOS for Apple Silicon (keep its own nixpkgs pin for glibc & binary cache parity).
+    aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
+    home-manager-aurora = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+    };
+
     nix-darwin = {
       url = "github:LnL7/nix-darwin/nix-darwin-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -165,6 +172,7 @@
       installer = ./modules/nixos/installer.nix;
       serverBase = ./hosts/server/common/configuration.nix;
       comin = ./modules/nixos/comin.nix;
+      forgejo-runner = ./modules/nixos/forgejo-runner.nix;
       bootvine = ./modules/nixos/bootvine.nix;
       nwg-hello = ./modules/nixos/nwg-hello.nix;
       quickshell-greeter = ./modules/nixos/quickshell-greeter.nix;
@@ -190,6 +198,28 @@
           ./hosts/personal/fixed/thor/configuration.nix
         ];
         home-manager.extraSpecialArgs = { inherit inputs; };
+      };
+      "beacon-mac-mini-m4" = {
+        imports = [
+          inputs.aurora.inputs.apple-silicon.nixosModules.default
+          inputs.aurora.nixosModules.default
+          inputs.aurora.nixosModules.installed
+          {
+            nixpkgs.overlays = [
+              inputs.aurora.inputs.apple-silicon.overlays.default
+              inputs.aurora.overlays.default
+              nur.overlays.default
+              llmAgents.overlays.shared-nixpkgs
+              tailscaleOverlay
+            ];
+            nix.registry.nixpkgs.flake = inputs.aurora.inputs.nixpkgs.lib.mkDefault inputs.aurora.inputs.nixpkgs;
+          }
+          sops-nix.nixosModules.sops
+          inputs.home-manager-aurora.nixosModules.home-manager
+          ./hosts/personal/fixed/beacon-mac-mini-m4/configuration.nix
+        ];
+        home-manager.useGlobalPkgs = true;
+        home-manager.useUserPackages = true;
       };
     };
 
@@ -279,6 +309,18 @@
       thor = inputs.nixpkgs-thor.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [ self.nixosModules.thor ];
+      };
+
+      "beacon-mac-mini-m4" = inputs.aurora.inputs.nixpkgs.lib.nixosSystem {
+        system = "aarch64-linux";
+        specialArgs = { inherit inputs; } // domainVars;
+        modules = [
+          self.nixosModules."beacon-mac-mini-m4"
+          {
+            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
+            home-manager.users.beacon = import ./hosts/personal/common/nixos-home.nix;
+          }
+        ];
       };
 
       # nixbuilder-0{1,2,3} — Harvester NixOS build/runner nodes (VLAN 1096)
@@ -509,24 +551,5 @@
     packages.aarch64-darwin.multica-cli = (fleetPkgs "aarch64-darwin").callPackage ./packages/multica-cli { };
     packages.x86_64-darwin.multica-cli = (fleetPkgs "x86_64-darwin").callPackage ./packages/multica-cli { };
     packages.aarch64-darwin.terraform-provider-stalwart = stalwartProvider "aarch64-darwin";
-
-    packages.aarch64-darwin.common-darwin-closure =
-      (nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        specialArgs = { inherit inputs; } // domainVars;
-        modules = [
-          nurOverlay
-          sops-nix.darwinModules.sops
-          ./hosts/personal/common/configuration.nix
-          home-manager.darwinModules.home-manager
-          {
-            networking.hostName = "common-aarch64-darwin-closure";
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; } // domainVars;
-            home-manager.users.beacon = import ./hosts/personal/common/home.nix;
-          }
-        ];
-      }).system;
   };
 }
