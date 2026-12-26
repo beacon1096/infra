@@ -17,6 +17,7 @@ keys:
   # darwin
   - &mac_mini_m4_age age1ypc5zlh0zemv904jlpltlfqs8g0q6yh03xp4uamtenxpkzx4news3gemxk
   # NixOS
+  - &mac_mini_m4_nixos_age age1x0dl66y8n64syusz6njusnvwkjemfd7ga6mcm9yht8g27kxsaydsefc0yy
   - &flint_age age1yvyak8c38qf8aut8jal5qt7pfqwmx47q08jp4nzzkkf50c607g5sa0g4zl
   - &cygnus_age age1vn5tp6hzv3tweha9hxmugq3pkgtq72376z3ax05x7lu7u3l7y4ws7dwxe3
   - &ark_age age1j43xy7tsw0jj282zlnh0dxl24j45vkl7ss5pdjvxjskr8w80v4vqrpkjp5
@@ -124,6 +125,7 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
+          - *mac_mini_m4_nixos_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -158,6 +160,7 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
+          - *mac_mini_m4_nixos_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -189,6 +192,7 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
+          - *mac_mini_m4_nixos_age
           - *flint_age
           - *cygnus_age
           - *ark_age
@@ -217,6 +221,7 @@ creation_rules:
           - *personal_gpg
         age:
           - *mac_mini_m4_age
+          - *mac_mini_m4_nixos_age
           - *msi_claw_age
           - *thinkbook_plus_hybrid_age
           - *thinkbook_plus_hybrid_tpm_age
