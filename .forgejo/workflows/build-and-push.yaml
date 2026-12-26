@@ -141,7 +141,7 @@ jobs:
           exit 1
 
   warm-cache-arm:
-    runs-on: nix-builder-aarch64-darwin
+    runs-on: nix-builder-aarch64-linux
     timeout-minutes: 720
     steps:
       - name: Checkout repository
@@ -152,18 +152,6 @@ jobs:
 
       - name: Configure Attic
         run: attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "$ATTIC_READ_TOKEN"
-
-      - name: Build common aarch64-darwin closure
-        run: |
-          set -o pipefail
-          nix build --print-out-paths --out-link result-darwin --keep-going \
-            .#packages.aarch64-darwin.common-darwin-closure \
-            2> >(tee nix-build-darwin.log >&2) | tee store-path-darwin.txt
-
-      - name: Push common aarch64-darwin closure to Attic
-        run: |
-          attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "${{ secrets.ATTIC_TOKEN }}"
-          attic push "$ATTIC_CACHE" ./result-darwin
 
       - name: Build common aarch64-linux closure
         run: |
@@ -313,7 +301,7 @@ jobs:
 
   build-arm-systems:
     needs: warm-cache-arm
-    runs-on: nix-builder-aarch64-darwin
+    runs-on: nix-builder-aarch64-linux
     timeout-minutes: 720
     strategy:
       fail-fast: false
@@ -321,6 +309,8 @@ jobs:
         include:
           - target: ms-r1
             flake-attr: nixosConfigurations.ms-r1.config.system.build.toplevel
+          - target: beacon-mac-mini-m4
+            flake-attr: nixosConfigurations.beacon-mac-mini-m4.config.system.build.toplevel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -402,37 +392,6 @@ jobs:
         run: |
           echo "::error::${{ matrix.target }} build failed (partial closure pushed to attic)"
           exit 1
-
-  build-darwin-systems:
-    needs: warm-cache-arm
-    runs-on: nix-builder-aarch64-darwin
-    timeout-minutes: 720
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: beacon-mac-mini-m4
-            flake-attr: darwinConfigurations.beacon-mac-mini-m4.system
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref || github.ref_name }}
-          fetch-depth: 0
-
-      - name: Configure Attic
-        run: attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "$ATTIC_READ_TOKEN"
-
-      - name: Build ${{ matrix.target }}
-        run: |
-          set -o pipefail
-          nix build --print-out-paths --out-link result --keep-going \
-            .#${{ matrix.flake-attr }} 2> >(tee nix-build.log >&2) | tee store-path.txt
-
-      - name: Push system closure to Attic
-        run: |
-          attic login --set-default "$ATTIC_CACHE" "$ATTIC_ENDPOINT" "${{ secrets.ATTIC_TOKEN }}"
-          attic push "$ATTIC_CACHE" ./result
 
   build-installer-iso:
     needs: warm-cache
@@ -820,7 +779,6 @@ jobs:
     needs:
       - build-systems
       - build-arm-systems
-      - build-darwin-systems
       - build-installer-iso
       - build-and-push-coding-agent-oci
       - build-and-push-multica-backend-oci
