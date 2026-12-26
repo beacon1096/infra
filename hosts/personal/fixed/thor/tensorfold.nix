@@ -22,6 +22,8 @@ let
     "thor-inference-healthcheck.timer"
     "thor-flash-next.service"
     "thor-flash-next-memwatch.service"
+    "thor-basalt.service"
+    "thor-basalt-memwatch.service"
   ];
 in
 {

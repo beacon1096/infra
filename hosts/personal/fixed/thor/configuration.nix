@@ -14,6 +14,7 @@ in
     ./inference.nix
     ./flash-next.nix
     ./tensorfold.nix
+    ./basalt.nix
     ../../../../modules/nixos/hyprland.nix
   ];
 
@@ -25,14 +26,43 @@ in
   networking.firewall.checkReversePath = "loose";
 
   # Keep each interface's ARP replies local to avoid NetworkManager false duplicate detection.
+  # Enable TCP MTU probing to recover from Tailscale-over-Tailscale PMTU 1280 blackholes.
   boot.kernel.sysctl = {
     "net.ipv4.conf.all.arp_ignore" = 1;
     "net.ipv4.conf.default.arp_ignore" = 1;
     "net.ipv4.conf.all.arp_announce" = 2;
     "net.ipv4.conf.default.arp_announce" = 2;
+    "net.ipv4.tcp_mtu_probing" = 1;
   };
 
   services.tailscale.enable = true;
+
+  # Temporary PMTU safeguard: keep tailscale0 at MTU 1200 across reboots and tailscaled
+  # restarts while Thor <-> Wanxiang traverses the 1280-byte subnet-routed underlay.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="net", KERNEL=="tailscale0", RUN+="${pkgs.iproute2}/bin/ip link set dev tailscale0 mtu 1200"
+  '';
+  systemd.services.thor-tailscale-mtu = {
+    description = "Keep Thor tailscale0 MTU at 1200 to avoid PMTU 1280 blackhole";
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+    partOf = [ "tailscaled.service" ];
+    wantedBy = [ "multi-user.target" "tailscaled.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = pkgs.writeShellScript "thor-tailscale-mtu" ''
+        for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
+          if ${pkgs.iproute2}/bin/ip link show dev tailscale0 >/dev/null 2>&1; then
+            exec ${pkgs.iproute2}/bin/ip link set dev tailscale0 mtu 1200
+          fi
+          ${pkgs.coreutils}/bin/sleep 1
+        done
+        echo "tailscale0 did not appear within 30s" >&2
+        exit 1
+      '';
+    };
+  };
 
   services.openssh = {
     enable = true;

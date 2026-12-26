@@ -96,6 +96,15 @@ let
       };
     };
     "thor/qwen3.8-flash-next" = reasoningVisionTextModel "Thor Qwen3.8 Flash Next" 262144 32768;
+    "thor/muse-glimmer-1.5-30b" = reasoningVisionTextModel "Thor Muse-Glimmer 1.5 30B" 262144 32768 // {
+      options.reasoningEffort = "medium";
+      variants = {
+        low = { reasoningEffort = "low"; };
+        medium = { reasoningEffort = "medium"; };
+        high = { reasoningEffort = "high"; };
+        xhigh = { reasoningEffort = "xhigh"; };
+      };
+    };
     "strata/qwen4-35b-a3b" = qwen4ReasoningTextModel "Strata Qwen4 35B A3B (Auto NUC11 -> NUC9)";
     "nuc11/qwen4-35b-a3b" = qwen4ReasoningTextModel "NUC11 Qwen4 35B A3B (TITAN RTX)";
     "nuc9/qwen4-35b-a3b" = qwen4ReasoningTextModel "NUC9 Qwen4 35B A3B (RTX A2000 12GB)";
@@ -156,6 +165,7 @@ let
   piModelCompat = {
     "thor/qwen3.8-27b" = qwen38PiCompat;
     "thor/qwen3.8-flash-next" = qwen38PiCompat;
+    "thor/muse-glimmer-1.5-30b" = qwen4PiCompat;
     "strata/qwen3.8-flash-next" = qwen38PiCompat;
     "strata/qwen4-35b-a3b" = qwen4PiCompat;
     "nuc11/qwen4-35b-a3b" = qwen4PiCompat;
