@@ -90,6 +90,11 @@ in
 {
   options.beacon.pi = {
     enable = lib.mkEnableOption "Pi coding-agent harness";
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = piPkgs.pi-coding-agent;
+      description = "Pi coding-agent package.";
+    };
     models = lib.mkOption {
       type = lib.types.attrsOf lib.types.anything;
       default = { };
@@ -118,7 +123,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = [ piPkgs.pi-coding-agent ]
+    home.packages = [ cfg.package ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.libsecret ];
 
     home.file.".pi/agent/mcp.json" = lib.mkIf (mcpServers != { }) {
