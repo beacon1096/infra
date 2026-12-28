@@ -22,9 +22,24 @@
   services.tailscale.package = pkgs.tailscale;
 
   home-manager.users.beacon.wayland.windowManager.hyprland.settings.monitor = lib.mkForce [
-    "eDP-1, preferred, auto, 2"
-    "desc:Xiaomi Corporation Mi Monitor 5877500072985, 3840x2160@60, auto, 1.5"
-    ", preferred, auto, 1"
+    {
+      output = "eDP-1";
+      mode = "preferred";
+      position = "auto";
+      scale = 2;
+    }
+    {
+      output = "desc:Xiaomi Corporation Mi Monitor 5877500072985";
+      mode = "3840x2160@60";
+      position = "auto";
+      scale = 1.5;
+    }
+    {
+      output = "";
+      mode = "preferred";
+      position = "auto";
+      scale = 1;
+    }
   ];
 
   # Work around Valve's current steam-launcher Makefile:

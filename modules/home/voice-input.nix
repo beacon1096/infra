@@ -20,8 +20,8 @@ in
     shortcut = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
-      example = "SUPER SHIFT, F23";
-      description = "Hyprland modifiers and key for toggling recording on key release.";
+      example = "SUPER + SHIFT + F23";
+      description = "Hyprland Lua key combination for toggling recording on key release.";
     };
   };
 
@@ -38,8 +38,13 @@ in
     ];
 
     home.packages = [ voiceInput ];
-    wayland.windowManager.hyprland.settings.bindr = lib.optional (cfg.shortcut != null)
-      "${cfg.shortcut}, exec, ${voiceInput}/bin/voice-input toggle";
+    wayland.windowManager.hyprland.settings.bind = lib.optional (cfg.shortcut != null) {
+      _args = [
+        cfg.shortcut
+        (lib.generators.mkLuaInline "hl.dsp.exec_cmd(${lib.generators.toLua { } "${voiceInput}/bin/voice-input toggle"})")
+        { release = true; }
+      ];
+    };
 
     systemd.user.services.voice-input = {
       Unit = {

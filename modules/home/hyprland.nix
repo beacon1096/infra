@@ -32,210 +32,322 @@ let
     rm "$config_dir"
     mv "$staging" "$config_dir"
   '';
+  surfacePro8Display = "desc:LG Display 0x06B1 0x002127A1";
+  xiaomi4kDisplay = "desc:Xiaomi Corporation Mi Monitor 5877500072985";
+  mkBind = keys: dispatcher: {
+    _args = [
+      keys
+      (lib.generators.mkLuaInline dispatcher)
+    ];
+  };
+  mkBindOpts = keys: dispatcher: opts: {
+    _args = [
+      keys
+      (lib.generators.mkLuaInline dispatcher)
+      opts
+    ];
+  };
 in
 {
   imports = [ ./desktop-theme.nix ];
 
   wayland.windowManager.hyprland = {
     enable = true;
-    configType = "hyprlang";
+    configType = "lua";
     settings = {
-      # ── Monitors ──────────────────────────────────────────────
-      # Default: auto-detect. Override per-host in host home.nix.
       monitor = [
-        # Surface Pro 8 Main Display
-        "desc:LG Display 0x06B1 0x002127A1, preferred, auto, 1.5"
-        # External 4K monitor (identified via description - persistent across ports)
-        "desc:Xiaomi Corporation Mi Monitor 5877500072985, 3840x2160@60, auto, 1.5"
-        # Default fallback
-        ", preferred, auto, 1"
+        {
+          output = surfacePro8Display;
+          mode = "preferred";
+          position = "auto";
+          scale = 1.5;
+        }
+        {
+          output = xiaomi4kDisplay;
+          mode = "3840x2160@60";
+          position = "auto";
+          scale = 1.5;
+        }
+        {
+          output = "";
+          mode = "preferred";
+          position = "auto";
+          scale = 1;
+        }
       ];
 
-      # WeChat uses X11; let Qt render at the display scale instead of stretching its pixels.
-      xwayland.force_zero_scaling = true;
+      config = {
+        # WeChat uses X11; let Qt render at the display scale instead of stretching its pixels.
+        xwayland.force_zero_scaling = true;
 
-      # ── General ───────────────────────────────────────────────
-      general = {
-        gaps_in = 4;
-        gaps_out = 8;
-        border_size = 2;
-        "col.active_border" = "rgba(88c0d0ff) rgba(81a1c1ff) 45deg";
-        "col.inactive_border" = "rgba(3b4252aa)";
-        layout = "dwindle";
-        allow_tearing = true;
-      };
+        general = {
+          gaps_in = 4;
+          gaps_out = 8;
+          border_size = 2;
+          col = {
+            active_border = {
+              colors = [
+                "rgba(88c0d0ff)"
+                "rgba(81a1c1ff)"
+              ];
+              angle = 45;
+            };
+            inactive_border = "rgba(3b4252aa)";
+          };
+          layout = "dwindle";
+          allow_tearing = true;
+        };
 
-      # ── Misc ──────────────────────────────────────────────────
-      misc = {
-        vrr = 2;
-      };
+        misc = {
+          vrr = 2;
+        };
 
-      # ── Decoration ────────────────────────────────────────────
-      decoration = {
-        rounding = 10;
-        blur = {
+        decoration = {
+          rounding = 10;
+          blur = {
+            enabled = true;
+            size = 6;
+            passes = 2;
+            new_optimizations = true;
+          };
+          shadow = {
+            enabled = true;
+            range = 12;
+            render_power = 3;
+            color = "rgba(1a1a1aee)";
+          };
+        };
+
+        animations = {
           enabled = true;
-          size = 6;
-          passes = 2;
-          new_optimizations = true;
         };
-        shadow = {
+
+        input = {
+          kb_layout = "us";
+          follow_mouse = 1;
+          touchpad = {
+            natural_scroll = true;
+            tap_to_click = true;
+            drag_lock = true;
+            disable_while_typing = true;
+          };
+          sensitivity = 0;
+        };
+
+        dwindle = {
+          preserve_split = true;
+        };
+      };
+
+      curve = [
+        {
+          _args = [
+            "easeOut"
+            {
+              type = "bezier";
+              points = [
+                [ 0.16 1 ]
+                [ 0.3 1 ]
+              ];
+            }
+          ];
+        }
+        {
+          _args = [
+            "easeInOut"
+            {
+              type = "bezier";
+              points = [
+                [ 0.45 0 ]
+                [ 0.55 1 ]
+              ];
+            }
+          ];
+        }
+        {
+          _args = [
+            "spring"
+            {
+              type = "bezier";
+              points = [
+                [ 0.5 1.2 ]
+                [ 0.3 1 ]
+              ];
+            }
+          ];
+        }
+      ];
+
+      animation = [
+        {
+          leaf = "windows";
           enabled = true;
-          range = 12;
-          render_power = 3;
-          color = "rgba(1a1a1aee)";
-        };
-      };
+          speed = 4;
+          bezier = "spring";
+          style = "slide";
+        }
+        {
+          leaf = "windowsOut";
+          enabled = true;
+          speed = 4;
+          bezier = "easeOut";
+          style = "slide";
+        }
+        {
+          leaf = "fade";
+          enabled = true;
+          speed = 3;
+          bezier = "easeOut";
+        }
+        {
+          leaf = "workspaces";
+          enabled = true;
+          speed = 4;
+          bezier = "easeInOut";
+          style = "slide";
+        }
+        {
+          leaf = "border";
+          enabled = true;
+          speed = 5;
+          bezier = "easeOut";
+        }
+      ];
 
-      # ── Animations (macOS-inspired smooth transitions) ────────
-      animations = {
-        enabled = true;
-        bezier = [
-          "easeOut, 0.16, 1, 0.3, 1"
-          "easeInOut, 0.45, 0, 0.55, 1"
-          "spring, 0.5, 1.2, 0.3, 1"
-        ];
-        animation = [
-          "windows, 1, 4, spring, slide"
-          "windowsOut, 1, 4, easeOut, slide"
-          "fade, 1, 3, easeOut"
-          "workspaces, 1, 4, easeInOut, slide"
-          "border, 1, 5, easeOut"
-        ];
-      };
-
-      # ── Input ─────────────────────────────────────────────────
-      input = {
-        kb_layout = "us";
-        follow_mouse = 1;
-        touchpad = {
-          natural_scroll = true; # macOS-style natural scrolling
-          tap-to-click = true;
-          drag_lock = true;
-          disable_while_typing = true;
-        };
-        sensitivity = 0;
-      };
-
-      # ── Gestures ──────────────────────────────────────────────
       gesture = [
-        "3, horizontal, workspace"
+        {
+          fingers = 3;
+          direction = "horizontal";
+          action = "workspace";
+        }
       ];
-
-      # ── Dwindle layout ────────────────────────────────────────
-      dwindle = {
-        preserve_split = true;
-      };
-
-      # ── Key bindings ──────────────────────────────────────────
-      "$mod" = "SUPER";
-      "$fileManager" = "strata";
 
       bind = [
-        # Window management
-        "$mod, Q, killactive"
-        "$mod, F, fullscreen"
-        "$mod, Space, togglefloating"
-        "$mod, P, pseudo" # dwindle pseudotile
-        "$mod, S, layoutmsg, togglesplit" # dwindle split direction
+        (mkBind "SUPER + Q" "hl.dsp.window.close()")
+        (mkBind "SUPER + F" "hl.dsp.window.fullscreen()")
+        (mkBind "SUPER + Space" ''hl.dsp.window.float({ action = "toggle" })'')
+        (mkBind "SUPER + P" "hl.dsp.window.pseudo()")
+        (mkBind "SUPER + S" ''hl.dsp.layout("togglesplit")'')
 
-        # App launchers
-        "$mod, Return, exec, foot" # terminal
-        "$mod, D, exec, wofi --show drun" # app launcher
-        "$mod, E, exec, $fileManager" # file manager
+        (mkBind "SUPER + Return" ''hl.dsp.exec_cmd("foot")'')
+        (mkBind "SUPER + D" ''hl.dsp.exec_cmd("wofi --show drun")'')
+        (mkBind "SUPER + E" ''hl.dsp.exec_cmd("strata")'')
 
-        # Focus movement (vim-style)
-        "$mod, H, movefocus, l"
-        "$mod, L, movefocus, r"
-        "$mod, K, movefocus, u"
-        "$mod, J, movefocus, d"
+        (mkBind "SUPER + H" ''hl.dsp.focus({ direction = "left" })'')
+        (mkBind "SUPER + L" ''hl.dsp.focus({ direction = "right" })'')
+        (mkBind "SUPER + K" ''hl.dsp.focus({ direction = "up" })'')
+        (mkBind "SUPER + J" ''hl.dsp.focus({ direction = "down" })'')
 
-        # Window movement
-        "$mod SHIFT, H, movewindow, l"
-        "$mod SHIFT, L, movewindow, r"
-        "$mod SHIFT, K, movewindow, u"
-        "$mod SHIFT, J, movewindow, d"
+        (mkBind "SUPER + SHIFT + H" ''hl.dsp.window.move({ direction = "left" })'')
+        (mkBind "SUPER + SHIFT + L" ''hl.dsp.window.move({ direction = "right" })'')
+        (mkBind "SUPER + SHIFT + K" ''hl.dsp.window.move({ direction = "up" })'')
+        (mkBind "SUPER + SHIFT + J" ''hl.dsp.window.move({ direction = "down" })'')
+      ]
+      ++ map (n: mkBind "SUPER + ${toString n}" "hl.dsp.focus({ workspace = ${toString n} })") (
+        lib.range 1 9
+      )
+      ++ map (n: mkBind "SUPER + SHIFT + ${toString n}" "hl.dsp.window.move({ workspace = ${toString n} })") (
+        lib.range 1 9
+      )
+      ++ [
+        (mkBind "Print" ''hl.dsp.exec_cmd("grimblast --freeze save area - | swappy -f -")'')
+        (mkBind "SUPER + SHIFT + S" ''hl.dsp.exec_cmd("grimblast --freeze save area - | swappy -f -")'')
+        (mkBind "SHIFT + Print" ''hl.dsp.exec_cmd("grimblast copy screen")'')
+        (mkBind "SUPER + Print" ''hl.dsp.exec_cmd("grimblast copy active")'')
+        (mkBind "SUPER + SHIFT + A" ''hl.dsp.exec_cmd("grimblast --freeze copy area")'')
 
-        # Workspaces
-        "$mod, 1, workspace, 1"
-        "$mod, 2, workspace, 2"
-        "$mod, 3, workspace, 3"
-        "$mod, 4, workspace, 4"
-        "$mod, 5, workspace, 5"
-        "$mod, 6, workspace, 6"
-        "$mod, 7, workspace, 7"
-        "$mod, 8, workspace, 8"
-        "$mod, 9, workspace, 9"
+        (mkBind "SUPER + SHIFT + Escape" ''hl.dsp.exec_cmd("hyprlock")'')
 
-        # Move window to workspace
-        "$mod SHIFT, 1, movetoworkspace, 1"
-        "$mod SHIFT, 2, movetoworkspace, 2"
-        "$mod SHIFT, 3, movetoworkspace, 3"
-        "$mod SHIFT, 4, movetoworkspace, 4"
-        "$mod SHIFT, 5, movetoworkspace, 5"
-        "$mod SHIFT, 6, movetoworkspace, 6"
-        "$mod SHIFT, 7, movetoworkspace, 7"
-        "$mod SHIFT, 8, movetoworkspace, 8"
-        "$mod SHIFT, 9, movetoworkspace, 9"
+        (mkBind "SUPER + SHIFT + E" "hl.dsp.exit()")
 
-        # Screenshot area → annotate in swappy (default)
-        ", Print, exec, grimblast --freeze save area - | swappy -f -"
-        "$mod SHIFT, S, exec, grimblast --freeze save area - | swappy -f -"
-        # Screenshot straight to clipboard (no annotation)
-        "SHIFT, Print, exec, grimblast copy screen"
-        "$mod, Print, exec, grimblast copy active"
-        "$mod SHIFT, A, exec, grimblast --freeze copy area"
+        (mkBind "SUPER + CONTROL + Down" ''hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-")'')
+        (mkBind "SUPER + CONTROL + Up" ''hl.dsp.exec_cmd("brightnessctl -c backlight set 5%+")'')
 
-        # Screen lock
-        "$mod SHIFT, Escape, exec, hyprlock"
+        (mkBindOpts "SUPER + mouse:272" "hl.dsp.window.drag()" { mouse = true; })
+        (mkBindOpts "SUPER + mouse:273" "hl.dsp.window.resize()" { mouse = true; })
 
-        # Exit Hyprland
-        "$mod SHIFT, E, exit"
-
-        # Main panel brightness
-        "$mod CONTROL, Down, exec, brightnessctl -c backlight set 5%-"
-        "$mod CONTROL, Up, exec, brightnessctl -c backlight set 5%+"
-      ];
-
-      # Mouse bindings
-      bindm = [
-        "$mod, mouse:272, movewindow" # Super + left click = drag
-        "$mod, mouse:273, resizewindow" # Super + right click = resize
-      ];
-
-      # Media / brightness keys (work without modifier)
-      bindel = [
-        ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
-        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+        (mkBindOpts "XF86AudioRaiseVolume" ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+")'' {
+          locked = true;
+          repeating = true;
+        })
+        (mkBindOpts "XF86AudioLowerVolume" ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'' {
+          locked = true;
+          repeating = true;
+        })
         # Use evdev keycodes for brightness to avoid keysym variations across devices.
-        ", code:233, exec, brightnessctl -c backlight set 5%+" # KEY_BRIGHTNESSUP
-        ", code:232, exec, brightnessctl -c backlight set 5%-" # KEY_BRIGHTNESSDOWN
+        (mkBindOpts "code:233" ''hl.dsp.exec_cmd("brightnessctl -c backlight set 5%+")'' {
+          locked = true;
+          repeating = true;
+        })
+        (mkBindOpts "code:232" ''hl.dsp.exec_cmd("brightnessctl -c backlight set 5%-")'' {
+          locked = true;
+          repeating = true;
+        })
+        (mkBindOpts "XF86AudioMute" ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'' {
+          locked = true;
+        })
+        (mkBindOpts "XF86AudioPlay" ''hl.dsp.exec_cmd("playerctl play-pause")'' {
+          locked = true;
+        })
+        (mkBindOpts "XF86AudioNext" ''hl.dsp.exec_cmd("playerctl next")'' {
+          locked = true;
+        })
+        (mkBindOpts "XF86AudioPrev" ''hl.dsp.exec_cmd("playerctl previous")'' {
+          locked = true;
+        })
       ];
 
-      bindl = [
-        ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        ", XF86AudioPlay, exec, playerctl play-pause"
-        ", XF86AudioNext, exec, playerctl next"
-        ", XF86AudioPrev, exec, playerctl previous"
+      window_rule = [
+        {
+          name = "float-pavucontrol";
+          match.class = "^(pavucontrol)$";
+          float = true;
+        }
+        {
+          name = "float-blueman-manager";
+          match.class = "^(blueman-manager)$";
+          float = true;
+        }
+        {
+          name = "float-nm-connection-editor";
+          match.class = "^(nm-connection-editor)$";
+          float = true;
+        }
+        {
+          name = "float-picture-in-picture";
+          match.title = "^(Picture-in-Picture)$";
+          float = true;
+        }
+        {
+          name = "float-polkit-kde-agent";
+          match.class = "^(org.kde.polkit-kde-authentication-agent-1)$";
+          float = true;
+        }
+        {
+          name = "immediate-steam-apps";
+          match.class = "^(steam_app_).*$";
+          immediate = true;
+        }
+        {
+          name = "immediate-gamescope";
+          match.class = "^(gamescope)$";
+          immediate = true;
+        }
       ];
 
-      # ── Window rules (Hyprland 0.53+ syntax) ────────────────
-      windowrule = [
-        "match:class ^(pavucontrol)$, float 1"
-        "match:class ^(blueman-manager)$, float 1"
-        "match:class ^(nm-connection-editor)$, float 1"
-        "match:title ^(Picture-in-Picture)$, float 1"
-        "match:class ^(org.kde.polkit-kde-authentication-agent-1)$, float 1"
-        "match:class ^(steam_app_).*$, immediate 1"
-        "match:class ^(gamescope)$, immediate 1"
-      ];
-
-      # ── Autostart ─────────────────────────────────────────────
-      exec-once = [
-        "waybar"
-        "mako"
-        "hyprpaper"
-        "fcitx5 -d"
+      on = [
+        {
+          _args = [
+            "hyprland.start"
+            (lib.generators.mkLuaInline ''
+              function()
+                hl.exec_cmd("waybar")
+                hl.exec_cmd("mako")
+                hl.exec_cmd("hyprpaper")
+                hl.exec_cmd("fcitx5 -d")
+              end'')
+          ];
+        }
       ];
     };
   };

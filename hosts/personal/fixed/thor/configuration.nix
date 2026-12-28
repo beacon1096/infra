@@ -116,7 +116,14 @@ in
       ];
       home.stateVersion = "26.05";
       wayland.windowManager.hyprland.settings = {
-        monitor = lib.mkForce [ ", preferred, auto, 1" ];
+        monitor = lib.mkForce [
+          {
+            output = "";
+            mode = "preferred";
+            position = "auto";
+            scale = 1;
+          }
+        ];
       };
     };
   };

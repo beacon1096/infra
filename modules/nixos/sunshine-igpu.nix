@@ -26,7 +26,7 @@ let
 
     # Only adjust resolution when the shared HDMI dummy plug is attached;
     # resolve its connector name (e.g. HDMI-A-1) so keyword monitor overrides
-    # static desc: rules in hyprland.conf, while leaving real monitors untouched.
+    # static desc: rules in hyprland.lua, while leaving real monitors untouched.
     monitor_name=$(hyprctl monitors -j | jq -r --arg desc "$DUMMY_DESC" '.[] | select(.description == $desc) | .name' | head -n 1)
     [ -n "$monitor_name" ] || exit 0
 
@@ -107,14 +107,22 @@ in
   };
 
   # Apply the 1080p@120 default via connector name on Hyprland startup rather than
-  # a static desc: monitor rule (static desc: rules in hyprland.conf take precedence
+  # a static desc: monitor rule (static desc: rules in hyprland.lua take precedence
   # over runtime keyword monitor updates on Hyprland 0.55).
   home-manager.users.beacon.wayland.windowManager.hyprland.settings = {
     env = [
-      "AQ_DRM_DEVICES,/dev/dri/intel-igpu"
+      { _args = [ "AQ_DRM_DEVICES" "/dev/dri/intel-igpu" ]; }
     ];
-    exec-once = [
-      "${sunshineHyprlandMode} reset"
+    on = [
+      {
+        _args = [
+          "hyprland.start"
+          (lib.generators.mkLuaInline ''
+            function()
+              hl.exec_cmd(${lib.generators.toLua { } "${sunshineHyprlandMode} reset"})
+            end'')
+        ];
+      }
     ];
   };
 }
