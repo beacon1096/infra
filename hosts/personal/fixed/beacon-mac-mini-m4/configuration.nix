@@ -1,5 +1,5 @@
 # beacon-mac-mini-m4 — Apple Mac mini (M4, 32GB, 10GbE) running Aurora Silicon NixOS.
-{ inputs, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [
@@ -57,8 +57,5 @@
     usbutils
   ];
 
-  # Locked sops-nix still builds sops-install-secrets with buildGo125Module, which
-  # Aurora's newer nixpkgs removed; reuse the static binary built by sops-nix's flake.
-  sops.package = inputs.sops-nix.packages.${pkgs.stdenv.hostPlatform.system}.sops-install-secrets;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 }

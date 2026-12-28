@@ -2,11 +2,15 @@
   description = "Beacon's multi-platform Nix configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     pi-nixpkgs.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
 
     nixpkgs-thor.url = "github:NixOS/nixpkgs/d58a46e3bc02d91ebe04667f8397752a749c0024";
+    home-manager-thor = {
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs-thor";
+    };
     jetpack-nixos = {
       url = "github:anduril/jetpack-nixos/babe3e5558ca130985c9461d0e59bbbebbc43564";
       inputs.nixpkgs.follows = "nixpkgs-thor";
@@ -20,12 +24,12 @@
     };
 
     nix-darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:LnL7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -60,7 +64,7 @@
 
     # SteamOS-like gaming mode for NixOS (Steam Deck UI, Gamescope session)
     jovian-nixos = {
-      url = "github:Jovian-Experiments/Jovian-NixOS";
+      url = "github:Jovian-Experiments/Jovian-NixOS/628c0e0da28155a50151cdae09a9dae8f618bed9";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -194,7 +198,7 @@
         imports = [
           { nixpkgs.overlays = [ tailscaleOverlay ]; }
           inputs.jetpack-nixos.nixosModules.default
-          home-manager.nixosModules.home-manager
+          inputs.home-manager-thor.nixosModules.home-manager
           ./hosts/personal/fixed/thor/configuration.nix
         ];
         home-manager.extraSpecialArgs = { inherit inputs; };
@@ -547,9 +551,7 @@
     packages.aarch64-darwin.tailscale = (fleetPkgs "aarch64-darwin").tailscale;
     packages.aarch64-darwin.omlx = (fleetPkgs "aarch64-darwin").callPackage ./packages/omlx { };
     packages.aarch64-darwin.talosctl = (fleetPkgs "aarch64-darwin").callPackage ./packages/talosctl { };
-    packages.x86_64-darwin.talosctl = (fleetPkgs "x86_64-darwin").callPackage ./packages/talosctl { };
     packages.aarch64-darwin.multica-cli = (fleetPkgs "aarch64-darwin").callPackage ./packages/multica-cli { };
-    packages.x86_64-darwin.multica-cli = (fleetPkgs "x86_64-darwin").callPackage ./packages/multica-cli { };
     packages.aarch64-darwin.terraform-provider-stalwart = stalwartProvider "aarch64-darwin";
   };
 }
