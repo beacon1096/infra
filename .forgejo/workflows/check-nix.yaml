@@ -2,6 +2,8 @@ name: Nix Validation
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -20,8 +22,12 @@ jobs:
 
       - name: Evaluate flake outputs
         run: nix flake show --all-systems --no-write-lock-file
-      - name: Check talosctl version matches fleet Talos
-        run: nix build --no-link .#checks.x86_64-linux.talosctl-version-sync
+      - name: Check pinned CLI versions match fleet manifests
+        run: |
+          nix build --no-link .#checks.x86_64-linux.talosctl-version-sync
+          nix build --no-link .#checks.x86_64-linux.multica-cli-version-sync
+      - name: Run pi-exec smoke suite
+        run: nix build --no-link --print-build-logs .#checks.x86_64-linux.pi-exec-smoke
       - name: Test Mesh service routing
         run: nix shell --inputs-from . nixpkgs#python3 nixpkgs#sing-box nixpkgs#openssl --command python3 utils/test-mesh-services.py
       - name: Test n8n CI policy
@@ -79,7 +85,7 @@ jobs:
       - name: Test Forgejo linear history hook
         run: bash utils/test-forgejo-linear-history.sh
       - name: Build OCI images
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && startsWith(github.ref, 'refs/heads/') && github.ref != 'refs/heads/main' && github.ref != 'refs/heads/prod')
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           nix build --print-out-paths --out-link result-ci-coding-agent \
@@ -90,6 +96,8 @@ jobs:
             .#coder-server-oci | tee coder-server-store-path.txt
           nix build --print-out-paths --out-link result-ci-openstatus-private-probe \
             .#openstatus-private-probe-oci | tee openstatus-private-probe-store-path.txt
+          nix build --print-out-paths --out-link result-ci-forgejo-runner-nix \
+            .#forgejo-runner-nix-oci | tee forgejo-runner-nix-store-path.txt
       # The public repo only builds/inspects OCI archives. Publishing the
       # production images (and the disposable ci-scratch tags they used to
       # cover) is owned solely by infra-private (BEACO-140/BEACO-219); this

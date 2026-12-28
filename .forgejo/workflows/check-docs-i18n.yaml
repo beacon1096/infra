@@ -2,6 +2,8 @@ name: Check Docs i18n
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
