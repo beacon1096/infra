@@ -413,7 +413,10 @@
         };
       };
 
+      # Coder v2.36.5 targets Go 1.26 and vendors a Tailscale fork whose
+      # tstime/mono linkname to runtime.nanotime1 is rejected by Go 1.27.
       coder-server-oci = pkgs.callPackage ./packages/coder-server {
+        buildGoModule = pkgs.buildGo126Module;
         pnpm_10 = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.pnpm_10;
       };
 
