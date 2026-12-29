@@ -25,6 +25,11 @@ in
       default = false;
       description = "Whether a human usually operates this machine directly and may have a YubiKey plugged in.";
     };
+    extraDeviceNotes = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+      description = "Host-specific recovery or hardware notes appended to device.md.";
+    };
   };
 
   config = lib.mkIf hasBeaconAgentDocs {

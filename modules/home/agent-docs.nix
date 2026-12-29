@@ -39,6 +39,13 @@ let
 
   deviceSummary = lib.attrByPath [ "beacoworks" "agentHost" "deviceSummary" ] "" osConfig;
   humanAttended = lib.attrByPath [ "beacoworks" "agentHost" "humanAttended" ] false osConfig;
+  hostExtraDeviceNotes = lib.attrByPath [ "beacoworks" "agentHost" "extraDeviceNotes" ] "" osConfig;
+  combinedDeviceNotes = lib.concatStringsSep "\n\n" (
+    builtins.filter (s: s != "") [
+      hostExtraDeviceNotes
+      cfg.extraDeviceNotes
+    ]
+  );
 
   hasTpmSsh = config.systemd.user.services ? ssh-tpm-agent;
   tpmSopsKeyFile =
@@ -168,7 +175,7 @@ let
     - Forgejo CLI auth: `tea login list`
     - GitHub CLI auth: `gh auth status`
     ${lib.optionalString hasYubiKeySupport "- YubiKey presence: `gpg --card-status`"}
-    ${lib.optionalString (cfg.extraDeviceNotes != "") ("\n" + cfg.extraDeviceNotes)}
+    ${lib.optionalString (combinedDeviceNotes != "") ("\n" + combinedDeviceNotes)}
   '';
 
   docsPackage = pkgs.linkFarm "beacoworks-agent-docs-${hostName}-${cfg.role}" (
