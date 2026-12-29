@@ -331,6 +331,13 @@ if case == 'foreground':
 if case in ['multiple', 'backlog']:
     assert 'Task exec-2: completed' in output
 events = [json.loads(line) for line in output.splitlines()]
+if case == 'yield':
+    bash_results = [event['result'] for event in events if event.get('type') == 'tool_execution_end' and event.get('toolName') == 'bash']
+    assert bash_results and 'did not finish within 3s; automatically moved to background' in str(bash_results[0]), bash_results
+    assert 'end this turn with no tool calls' in str(bash_results[0]), bash_results
+if case == 'success':
+    bash_results = [event['result'] for event in events if event.get('type') == 'tool_execution_end' and event.get('toolName') == 'bash']
+    assert bash_results and 'started in background' in str(bash_results[0]), bash_results
 entries = [json.loads(line) for line in (folder / 'session.jsonl').read_text().splitlines()]
 notifications = [entry for entry in entries if entry.get('type') == 'custom_message' and entry.get('customType') == 'exec-completion']
 for notification in notifications:

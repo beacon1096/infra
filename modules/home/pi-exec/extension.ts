@@ -233,7 +233,7 @@ const boundedCaptured = (
 export default function (pi: ExtensionAPI) {
   let jobs = new Map<string, Job>();
   let unconfirmedRecoveryIds = new Set<string>();
-  const foreground = new Map<string, () => void>();
+  const foreground = new Map<string, (reason: "steer" | "yield") => void>();
   let owner = "";
   let shuttingDown = false;
   let runActive = false;
@@ -404,7 +404,7 @@ export default function (pi: ExtensionAPI) {
   const stopAll = async () => {
     shuttingDown = true;
     clearTimer();
-    for (const yieldNow of foreground.values()) yieldNow();
+    for (const yieldNow of foreground.values()) yieldNow("yield");
     foreground.clear();
     runActive = false;
     for (const job of jobs.values()) job.controller.abort();
@@ -415,7 +415,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("input", (event) => {
     if (event.streamingBehavior === "steer") {
-      for (const yieldNow of foreground.values()) yieldNow();
+      for (const yieldNow of foreground.values()) yieldNow("steer");
       foreground.clear();
     }
   });
@@ -625,9 +625,9 @@ export default function (pi: ExtensionAPI) {
     name: "bash",
     label: "bash",
     promptSnippet: "Execute bash with automatic background yield and completion notifications",
-    description: `Execute bash. Returns output if done within ${yieldSeconds} seconds; otherwise returns a task ID and automatically delivers completion (or yields immediately if the user steers mid-command). background:true returns immediately. timeout is an optional hard limit in seconds with no default limit, NOT a yield interval. Omit timeout for long builds unless a deadline is intended. Output is shaped with carriage-return collapsing and a 4 KiB/80-line head+tail cap; read the log for details (64 MiB log limit). Completions are delivered at turn boundaries during a run or coalesced as a steer turn when idle.`,
+    description: `Execute bash. Returns output if done within ${yieldSeconds} seconds; otherwise automatically moves to background, returns a task ID, and delivers completion (or yields immediately if the user steers mid-command). background:true returns immediately. timeout is an optional hard limit in seconds with no default limit, NOT a yield interval. Omit timeout for long builds unless a deadline is intended. Output is shaped with carriage-return collapsing and a 4 KiB/80-line head+tail cap; read the log for details (64 MiB log limit). Completions are delivered at turn boundaries during a run or coalesced as a steer turn when idle.`,
     promptGuidelines: [
-      "After bash returns a running task, do independent work or end the turn. Completion wakes you automatically; do not poll or sleep merely to wait. Use exec_status only for a requested progress update or troubleshooting; exec_cancel stops a task.",
+      "After bash returns a running task, do independent work or end the turn with no tool calls. Completion wakes you automatically; do not poll or sleep merely to wait. Use exec_status only for a requested progress update or troubleshooting; exec_cancel stops a task.",
     ],
     parameters: Type.Object({
       command: Type.String(),
@@ -757,18 +757,20 @@ export default function (pi: ExtensionAPI) {
         sessionHooks.onJobFinished(job);
       })();
 
+      let backgroundReason: "explicit" | "yield" | "steer" = "explicit";
       if (!args.background) {
         let timer: ReturnType<typeof setTimeout> | undefined;
         await Promise.race([
           job.done,
           new Promise<void>((resolve) => {
-            const finish = () => {
+            const finish = (reason: "yield" | "steer") => {
+              backgroundReason = reason;
               clearTimeout(timer);
               foreground.delete(job.id);
               resolve();
             };
             foreground.set(job.id, finish);
-            timer = setTimeout(finish, DEFAULT_YIELD_MS);
+            timer = setTimeout(() => finish("yield"), DEFAULT_YIELD_MS);
           }),
         ]);
         clearTimeout(timer);
@@ -782,8 +784,14 @@ export default function (pi: ExtensionAPI) {
       }
       job.background = true;
       signal?.removeEventListener("abort", abort);
+      const reasonText =
+        backgroundReason === "explicit"
+          ? "started in background"
+          : backgroundReason === "steer"
+            ? "moved to background after user steer"
+            : `did not finish within ${yieldSeconds}s; automatically moved to background`;
       return text(
-        `Task ${job.id}: running\nOutput: ${path}\nCompletion will arrive automatically. Continue independent work or end this turn.`,
+        `Task ${job.id}: running (${reasonText})\nOutput: ${path}\nCompletion will arrive automatically. Do independent work, or end this turn with no tool calls to wait.`,
       );
     },
   });
