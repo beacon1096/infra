@@ -1,5 +1,7 @@
 # Thor Muse-Glimmer-1.5-30B-NVFP4 (Basalt v0.11.0 sm_110)
 
+[Thor 推理概览](../README.md) · [Basalt v0.12.0 去拒答适配器实测记录](adapters-v0.12.0.md)
+
 ## Summary
 
 `thor-basalt.service` runs `Muse-Glimmer-1.5-30B-NVFP4.basalt` on Jetson AGX Thor (120W, `sm_110`) using patched `jesdga95/basalt` v0.11.0 (`14a54d7`). The local container image `thor-basalt:v0.11.0-sm110` (`sha256:1db80ea24bfbea8d9a1673ed9a060d94eee7e65a9a05b426a60e4d5b740cc9f5`) adds Thor `sm_110` compilation, native `cuBLASLt` `tcgen05` NVFP4 prefill fast paths, and per-session `current_date` pinning so multi-turn sessions keep prefix cache across midnight.

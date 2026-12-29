@@ -9,6 +9,9 @@
 ## 当前主线（基于 `inference-optimisation-skill`）
 
 - **设备硬件基线（模型无关）**：[hardware-profile.md](../../inventory/guanggu/thor/hardware-profile.md)（`120W` 与 `MAXN` 下的真实显存带宽、CPU 带宽、BF16/FP8/MXFP8/NVFP4 GEMM 稳态算力与 NVMe I/O 基线）
+- **Muse-Glimmer-1.5-30B**：
+  - [生产运行基线（Basalt v0.11.0 sm_110）](muse-glimmer-1.5-30b/experiments.md)（NVFP4 原生 `cuBLASLt` 快路径、`c1`/`c4`/`c8` 实测、巡检验证与 Tailscale PMTU 保护）
+  - [Basalt v0.12.0 去拒答适配器实测记录](muse-glimmer-1.5-30b/adapters-v0.12.0.md)（`sm_110` 变基验证、`alesha-pro` 残差投影 vs `grumd0` / `AtomicChat` LoRA 交错 A/B、跨别名缓存共享与老模型 ID 兼容回落）
 - **Qwen3.8-Flash-Next**：
   - [理论天花板与检查点分析](qwen3.8-flash-next/theory.md)（精准张量清点、Decode/Prefill/内存天花板、`TensorFold v1.4.2` 二进制 SM110 核查、A5B vs 未剪枝 A6B 路线对比）
   - [受控实验记录](qwen3.8-flash-next/experiments.md)（基线标定、引擎版本、并发扩展、量化/权重杠杆与视觉路径验证）
