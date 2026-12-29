@@ -6,6 +6,7 @@
     ../../../modules/common
     ../../../modules/common/nix-mirror-cn.nix
     ../../../modules/darwin
+    ../../../modules/darwin/agent-host-docs.nix
   ];
 
   # Extra packages (base packages are in modules/common/packages.nix)

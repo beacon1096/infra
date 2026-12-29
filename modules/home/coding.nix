@@ -27,10 +27,15 @@ in
 
   programs.ssh.settings."coder-vscode.*".UserKnownHostsFile = "/dev/null";
 
+  beacoworks.agent.tools.coder = {
+    package = unstablePkgs.coder;
+    category = "ops";
+    description = "Coder workspace CLI for SSH, workspace lifecycle, and templates.";
+  };
+
   home.packages =
     with pkgs;
     [
-      unstablePkgs.coder
       unstablePkgs.opencode-desktop
     ]
     ++ lib.optionals pkgs.stdenv.isLinux [

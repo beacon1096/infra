@@ -32,6 +32,7 @@ in
     ../../../modules/common/remote-builder.nix
     # ../../../modules/common/nix-mirror-cn.nix  # Temporarily disabled due to corrupt narinfo files
     ../../../modules/nixos
+    ../../../modules/nixos/agent-host-docs.nix
   ];
 
   beacoworks.remoteBuilder.enableArm = lib.mkDefault true;

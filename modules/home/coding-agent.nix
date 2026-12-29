@@ -13,11 +13,17 @@ let
     config = pkgs.config;
     overlays = [ inputs.llmAgents.overlays.shared-nixpkgs ];
   };
-  agentRules = ../../rules/AGENTS.md;
-  agentRole = config.beacoworks.agent.role;
-  agentRoleFile = ../../rules/roles/${agentRole}.md;
-  agentContextText = builtins.readFile agentRules + "\n" + builtins.readFile agentRoleFile;
-  agentContextFile = builtins.toFile "agent-context-${agentRole}.md" agentContextText;
+  agentContextText = config.beacoworks.agent.contextText;
+  agentContextFile = config.beacoworks.agent.contextFile;
+  cursorGlobalSkillText = ''
+    ---
+    name: beacoworks-agent
+    description: Beacoworks global agent rules, host summary, and runtime identity.
+    alwaysApply: true
+    ---
+
+    ${agentContextText}
+  '';
   modelCredential = name: env:
     let
       path = osConfig.sops.secrets."personal/beacoworks-models/${name}".path or null;
@@ -86,7 +92,7 @@ in
 {
   imports = [
     inputs.codex-desktop-linux.homeManagerModules.default
-    ./agent-role.nix
+    ./agent-docs.nix
     ./mcp.nix
     ./pi.nix
     ./rea.nix
@@ -106,11 +112,71 @@ in
   };
 
   home.file = {
-    "docs/agent/AGENTS.md".source = agentRoleFile;
     ".agents/pstack-models.md".source = ./pstack/models.md;
     ".config/opencode/pstack-models.md".source = ./pstack/models.md;
     ".gemini/config/plugins/pstack".source = pstackSrc;
     ".codex/skills/pstack".source = "${pstackSrc}/skills";
+    ".gemini/config/plugins/beacoworks-agent/plugin.json".text = builtins.toJSON {
+      name = "beacoworks-agent";
+    };
+    ".gemini/config/plugins/beacoworks-agent/rules/AGENTS.md".source = agentContextFile;
+    ".cursor/skills/beacoworks-agent/SKILL.md".text = cursorGlobalSkillText;
+  };
+
+  beacoworks.agent.tools = {
+    tea = {
+      package = unstablePkgs.tea;
+      category = "forge";
+      description = "Forgejo CLI for issues, PRs, reviews, and repos on forgejo.beaco.works.";
+      authCheck = "tea login list";
+    };
+    gh = {
+      package = unstablePkgs.gh;
+      category = "forge";
+      description = "GitHub CLI for repos, issues, PRs, releases, and API queries.";
+      authCheck = "gh auth status";
+    };
+    multica = {
+      package = multicaCli;
+      category = "agent";
+      description = "Multica issue, comment, and workflow CLI.";
+      authCheck = "multica auth status";
+    };
+    kdocs-cli = {
+      package = kdocsCli;
+      category = "docs";
+      description = "WPS / KDocs CLI paired with the kdocs skill.";
+    };
+    sops = {
+      package = unstablePkgs.sops;
+      category = "security";
+      description = "Decrypt and edit SOPS-encrypted secrets.";
+    };
+    spec-kit = {
+      command = "specify";
+      package = unstablePkgs.spec-kit;
+      category = "agent";
+      description = "Spec-Kit workflow CLI.";
+    };
+    openspec = {
+      package = unstablePkgs.openspec;
+      category = "agent";
+      description = "OpenSpec workflow CLI.";
+    };
+    antigravity-cli = {
+      package = unstablePkgs.antigravity-cli;
+      category = "agent";
+      description = "Antigravity CLI agent runtime.";
+    };
+    cursor-agent = {
+      package = unstablePkgs.llm-agents.cursor-agent;
+      category = "agent";
+      description = "Cursor headless CLI agent (MCP config at ~/.cursor/mcp.json).";
+    };
+    rea = lib.mkIf (config.beacon.rea.enable && pkgs.stdenv.hostPlatform.isLinux && config.beacon.rea.package != null) {
+      category = "reverse-engineering";
+      description = "Reverse Engineer Anything CLI/MCP (wrappers: rea-pi, rea-opencode; bundles ghidra, rizin, gdb, binwalk, jadx, tshark, mitmproxy).";
+    };
   };
 
   programs.claude-code = {
@@ -176,19 +242,9 @@ in
   home.packages =
     with unstablePkgs;
     [
-      antigravity-cli
       claude-code-router
-      kdocsCli
       findutils
       openssl
-      sops
-      spec-kit
-      openspec
-      gh
-      multicaCli
-      tea
-      # Bare binary (no HM module); MCP config comes from ./mcp.nix (~/.cursor/mcp.json).
-      llm-agents.cursor-agent
     ]
     ++ lib.optionals (unstablePkgs ? happy-coder) [
       unstablePkgs.happy-coder

@@ -136,6 +136,20 @@ resource "coder_agent" "main" {
       fi
     fi
 
+    mkdir -p /home/coder/.agents/docs
+    cat > /home/coder/.agents/docs/runtime.md <<EOF
+    # Coder Workspace Runtime
+
+    - Workspace: \`${data.coder_workspace.me.name}\` (owner: \`${data.coder_workspace_owner.me.name}\`)
+    - Role: \`copilot\`
+    - Forgejo tea token mounted: \`$([ -s /run/coder-agent-secrets/FORGEJO_API_TOKEN ] && echo yes || echo no)\`
+    - GitHub gh hosts mounted: \`$([ -f /home/coder/.config/gh/hosts.yml ] && echo yes || echo no)\`
+    - KUBECONFIG mounted: \`$([ -f /run/coder-infra/kubeconfig ] && echo /run/coder-infra/kubeconfig || echo no)\`
+    - TALOSCONFIG mounted: \`$([ -f /run/coder-infra/talosconfig ] && echo /run/coder-infra/talosconfig || echo no)\`
+    - SOPS_AGE_KEY_FILE mounted: \`$([ -f /run/coder-infra/sops-age-keys ] && echo /run/coder-infra/sops-age-keys || echo no)\`
+    - Git user: \`$(git config --get user.name || true)\` <\`$(git config --get user.email || true)\`>
+    EOF
+
     # code-server (nix-native). --auth none: Coder fronts auth + TLS.
     code-server \
       --auth none \

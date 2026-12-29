@@ -58,8 +58,37 @@ let
     zlib zstd stdenv.cc.cc curl openssl attr libssh bzip2 libxml2 acl
     libsodium util-linux xz systemd
   ]);
+  nixRegistryJson = builtins.toJSON {
+    version = 2;
+    flakes =
+      lib.optional (inputs ? nixpkgs && inputs.nixpkgs ? rev) {
+        from = {
+          type = "indirect";
+          id = "nixpkgs";
+        };
+        to = {
+          type = "github";
+          owner = "NixOS";
+          repo = "nixpkgs";
+          rev = inputs.nixpkgs.rev;
+        };
+      }
+      ++ lib.optional (inputs ? nixpkgs-unstable && inputs.nixpkgs-unstable ? rev) {
+        from = {
+          type = "indirect";
+          id = "nixpkgs-unstable";
+        };
+        to = {
+          type = "github";
+          owner = "NixOS";
+          repo = "nixpkgs";
+          rev = inputs.nixpkgs-unstable.rev;
+        };
+      };
+  };
   rootFiles = pkgs.runCommand "coding-agent-root-files" { } ''
-    mkdir -p $out/etc/nix $out/home/coder $out/root/.ssh $out/workspace
+    mkdir -p $out/etc/nix $out/etc/beacoworks $out/home/coder $out/root/.ssh $out/workspace
+    ln -s /home/coder/.agents/docs $out/etc/beacoworks/agent
     ln -s /home/coder/.ssh/config $out/root/.ssh/config
     ln -s /home/coder/.ssh/known_hosts $out/root/.ssh/known_hosts
     mkdir -p $out/tmp && chmod 1777 $out/tmp
@@ -80,12 +109,19 @@ let
     VERSION_ID="26.05"
     PRETTY_NAME="NixOS (coding-agent)"
     EOF
+    cat > $out/etc/motd <<'EOF'
+    Host: Coder OCI workspace (coding-agent)
+    Agent docs: /etc/beacoworks/agent/INDEX.md (runtime: ~/.agents/docs/runtime.md)
+    EOF
     cat > $out/etc/nix/nix.conf <<'EOF'
     experimental-features = nix-command flakes
     sandbox = false
     build-users-group =
     substituters = ${lib.concatStringsSep " " substituters}
     trusted-public-keys = ${lib.concatStringsSep " " trustedPublicKeys}
+    EOF
+    cat > $out/etc/nix/registry.json <<'EOF'
+    ${nixRegistryJson}
     EOF
   '';
   paseoStartSnippet =

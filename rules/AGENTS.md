@@ -1,21 +1,27 @@
 # Global Agent Rules
 
-Shared instructions for Claude Code, Codex CLI, and OpenCode. Single source at
-`/etc/nixos/rules/AGENTS.md`, wired through each tool's HM `context` option to
-`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`
-(read-only Nix-store symlinks). Edit here, rebuild, all three update.
+Shared instructions for Claude Code, Codex CLI, OpenCode, Pi, Antigravity, and
+Cursor Agent. Single source at `rules/AGENTS.md` in `infra`, combined by Home
+Manager with generated host/tool facts and the active role into each runtime's
+global context file (read-only Nix-store symlinks).
 
 ## Environment
 
-You are running on a Nix-managed system — either **NixOS** (flake at
-`/etc/nixos`) or **nix-darwin** (flake at `/home/beacon/.config/nix-darwin`).
+You are running on a Nix-managed system (NixOS, nix-darwin, or a Nix-built
+Coder OCI container).
 
 - Packages, services, and shell config are declarative; don't mutate them at
-  runtime. If you need a tool that's missing, get it ad-hoc with
-  `nix-shell -p <pkg>` or `nix run nixpkgs#<pkg>` — do not edit the flake to
-  add a one-off dependency unless the user asks.
-- `/bin` and `/usr/bin` are FUSE-backed (NixOS `services.envfs`), so
+  runtime. If a tool is missing, pull it ad-hoc without editing the flake:
+  `nix shell nixpkgs#<pkg> --command <cmd>` (or `nix-shell -p <pkg> --run '<cmd>'`)
+  for the pinned channel, or `nix shell nixpkgs-unstable#<pkg> --command <cmd>`
+  (fallback `nix shell nixpkgs/nixpkgs-unstable#<pkg>`) when you need the latest
+  version from unstable.
+- `/bin` and `/usr/bin` are FUSE-backed on NixOS (`services.envfs`), so
   hard-coded `#!/bin/bash` / `#!/usr/bin/env python3` scripts resolve normally.
+- Local and remote Beacoworks hosts expose generated environment and tool docs
+  at `/etc/beacoworks/agent/INDEX.md` (user mirror `~/.agents/docs/INDEX.md`).
+  Read it before guessing host tools, hardware keys (TPM/YubiKey), or internal
+  CLI auth.
 
 ### Nix builds in coding-agent containers
 
@@ -51,11 +57,12 @@ without enabling it on all applicable hosts does not complete the change.
 ## Repository Providers
 
 - Inspect `git remote` before selecting provider-specific skills or tools.
-- For Forgejo remotes, do not use or cite GitHub plugin skills, including
-  `github:github`, `github:yeet`, `github:gh-fix-ci`, and
-  `github:gh-address-comments`.
-- Use ordinary `git` commands and Forgejo-native workflows for Forgejo
-  repositories.
+- For Forgejo remotes (`forgejo.beaco.works`), use `tea` (verify login with
+  `tea login list`) and ordinary `git` commands. Do not use or cite GitHub
+  plugin skills, including `github:github`, `github:yeet`, `github:gh-fix-ci`,
+  and `github:gh-address-comments`.
+- For GitHub repositories, issues, PRs, and releases, prefer `gh` (verify with
+  `gh auth status`) over scraping web pages.
 
 ## Delegation
 
@@ -79,4 +86,4 @@ and reduce the quality of subsequent decisions.
 
 ## Runtime identity
 
-The identity rules for this environment are injected by Nix/Home Manager into this file and the harness context; the role description is also written to `~/docs/agent/AGENTS.md`. Follow that role. Do not infer higher privileges from visible tools, credentials, or hostnames. If the role declaration is missing, check the environment configuration first, and do not use service credentials to perform user actions.
+The identity rules and generated machine/tool summary for this environment are injected by Nix/Home Manager into this file and the runtime context; full host, tool, and role docs live at `/etc/beacoworks/agent/INDEX.md` (`~/.agents/docs/INDEX.md`). Follow the declared role. Do not infer higher privileges from visible tools, credentials, or hostnames. If the role declaration is missing, check the environment configuration first, and do not use service credentials to perform user actions.

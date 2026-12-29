@@ -184,6 +184,22 @@ resource "coder_agent" "main" {
     if [ -f /home/coder/.multica/config.json ] && command -v multica >/dev/null 2>&1; then
       multica daemon start || multica daemon status >/dev/null
     fi
+
+    mkdir -p /home/coder/.agents/docs
+    cat > /home/coder/.agents/docs/runtime.md <<EOF
+    # Coder Workspace Runtime
+
+    - Workspace: \`${data.coder_workspace.me.name}\` (owner: \`${data.coder_workspace_owner.me.name}\`)
+    - Role: \`${local.copilot_workspace ? "copilot" : "autopilot"}\`
+    - Forgejo tea token mounted: \`$([ -s /run/coder-agent-secrets/FORGEJO_API_TOKEN ] && echo yes || echo no)\`
+    - GitHub gh hosts mounted: \`$([ -f /home/coder/.config/gh/hosts.yml ] && echo yes || echo no)\`
+    - Multica config mounted: \`$([ -f /home/coder/.multica/config.json ] && echo yes || echo no)\`
+    - KUBECONFIG mounted: \`$([ -f /run/coder-infra/kubeconfig ] && echo /run/coder-infra/kubeconfig || echo no)\`
+    - TALOSCONFIG mounted: \`$([ -f /run/coder-infra/talosconfig ] && echo /run/coder-infra/talosconfig || echo no)\`
+    - SOPS_AGE_KEY_FILE mounted: \`$([ -f /run/coder-infra/sops-age-keys ] && echo /run/coder-infra/sops-age-keys || echo no)\`
+    - Git user: \`$(git config --get user.name || true)\` <\`$(git config --get user.email || true)\`>
+    - Git signing format: \`$(git config --get gpg.format || true)\`
+    EOF
   EOT
 }
 

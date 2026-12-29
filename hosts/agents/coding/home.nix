@@ -5,19 +5,56 @@
     ../common/home.nix
   ];
 
+  beacoworks.agent = {
+    runtimeKind = "coder-oci";
+    extraDeviceNotes = ''
+      ## Coder Workspace Runtime
+
+      Per-workspace identity, mounted secrets (`KUBECONFIG`, `TALOSCONFIG`, `SOPS_AGE_KEY_FILE`), and Git signing configuration are generated at container startup into `~/.agents/docs/runtime.md`.
+    '';
+    tools = {
+      coder = {
+        category = "ops";
+        description = "Coder CLI bundled in the OCI image (/bin/coder).";
+      };
+      kubectl = {
+        category = "ops";
+        description = "Kubernetes CLI (check KUBECONFIG in ~/.agents/docs/runtime.md).";
+      };
+      flux = {
+        category = "ops";
+        description = "Flux GitOps CLI for cluster reconciliation and status.";
+      };
+      talosctl = {
+        category = "ops";
+        description = "Talos Linux node CLI (check TALOSCONFIG in ~/.agents/docs/runtime.md).";
+      };
+      helm = {
+        package = pkgs.kubernetes-helm;
+        category = "ops";
+        description = "Helm chart rendering and inspection CLI.";
+      };
+      tofu = {
+        package = pkgs.opentofu;
+        category = "ops";
+        description = "OpenTofu CLI for Terraform infrastructure stacks.";
+      };
+      yq = {
+        package = pkgs.yq-go;
+        category = "ops";
+        description = "YAML/JSON/TOML query and transform CLI.";
+      };
+    };
+  };
+
   # Web IDE for interactive Coder workspaces. nixpkgs' code-server is
   # patchelf'd to the Nix loader, so it runs on the pure-Nix image without
   # nix-ld; the template launches it as a coder_app.
   home.packages = [
     pkgs.code-server
     pkgs.gnupg
-    # Ops/troubleshooting tools the minimal image otherwise lacks.
-    pkgs.kubernetes-helm
-    pkgs.yq-go
     pkgs.gawk
     pkgs.diffutils
-    # OpenTofu for the Terraform stacks (docs/agentic/workflow/infra-ops/terraform.md).
-    pkgs.opentofu
   ];
 
   programs.git.settings = {

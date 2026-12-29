@@ -1,7 +1,11 @@
 # Nix daemon settings — shared across darwin and NixOS
-{ lib, ... }:
+{ inputs ? { }, lib, ... }:
 
 {
+  nix.registry = lib.optionalAttrs (inputs ? nixpkgs-unstable) {
+    nixpkgs-unstable.flake = lib.mkDefault inputs.nixpkgs-unstable;
+  };
+
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
 
