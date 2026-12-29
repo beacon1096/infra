@@ -120,57 +120,67 @@ in
       default = ../../rules/AGENTS.md;
       description = "Shared agent rules included in Pi's AGENTS.md.";
     };
+    skills = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = { };
+      description = "Skill directories linked under ~/.pi/agent/skills/<name>.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ]
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.libsecret ];
 
-    home.file.".pi/agent/mcp.json" = lib.mkIf (mcpServers != { }) {
-      text = builtins.toJSON { mcpServers = lib.mapAttrs (_: piMcpEntry) mcpServers; };
-    };
+    home.file = lib.mkMerge [
+      (lib.mapAttrs' (name: source: lib.nameValuePair ".pi/agent/skills/${name}" { inherit source; }) cfg.skills)
+      {
+        ".pi/agent/mcp.json" = lib.mkIf (mcpServers != { }) {
+          text = builtins.toJSON { mcpServers = lib.mapAttrs (_: piMcpEntry) mcpServers; };
+        };
 
-    home.file.".pi/agent/AGENTS.md".text = builtins.readFile cfg.rulesFile + ''
+        ".pi/agent/AGENTS.md".text = builtins.readFile cfg.rulesFile + ''
 
-      ## Pi task execution
+          ## Pi task execution
 
-      - Before reporting a review finding, re-read the exact relevant lines and verify that they support the claim. Distinguish observed failures from untested risks.
-      - When asked to take over an agent or session, resolve the supplied ID and read its task and handoff first. A shared dirty working tree is not a task specification; distinguish existing changes from your own.
-      - Preserve existing regression tests unless replacing them with equivalent verified coverage. Generate patch files from modified source using diff; do not hand-edit hunk counts.
-      - Narrow searches to known files and exclude source maps and generated bundles. Read bounded ranges or structured summaries, not raw session JSONL or the whole Nix store. Check builder platform and runtime capabilities before starting large builds.
-      - Background exec completion is automatic. Do independent work or finish the turn; do not loop through exec_status, sleep, ps or tail merely to wait. Inspect progress when the user asks or when diagnosing a concrete failure.
-      - State the current objective and next step when starting work. During active work, give a concise update about once a minute or when the plan changes. Do not repeat an unchanged summary for every completion notification.
-    '';
+          - Before reporting a review finding, re-read the exact relevant lines and verify that they support the claim. Distinguish observed failures from untested risks.
+          - When asked to take over an agent or session, resolve the supplied ID and read its task and handoff first. A shared dirty working tree is not a task specification; distinguish existing changes from your own.
+          - Preserve existing regression tests unless replacing them with equivalent verified coverage. Generate patch files from modified source using diff; do not hand-edit hunk counts.
+          - Narrow searches to known files and exclude source maps and generated bundles. Read bounded ranges or structured summaries, not raw session JSONL or the whole Nix store. Check builder platform and runtime capabilities before starting large builds.
+          - Background exec completion is automatic. Do independent work or finish the turn; do not loop through exec_status, sleep, ps or tail merely to wait. Inspect progress when the user asks or when diagnosing a concrete failure.
+          - State the current objective and next step when starting work. During active work, give a concise update about once a minute or when the plan changes. Do not repeat an unchanged summary for every completion notification.
+        '';
 
-    home.file.".pi/agent/extensions/exec.ts".source = ./pi-exec/extension.ts;
-    home.file.".pi/agent/extensions/turn-aborted.ts".source = ./pi-turn-aborted/extension.ts;
-    home.file.".pi/agent/extensions/web-access.ts" = lib.mkIf (cfg.searchBaseURL != null) {
-      text = ''
-        export { default } from "${piWebAccess}/lib/node_modules/pi-web-access/index.ts";
-      '';
-    };
-    home.file.".pi/agent/extensions/litellm.ts" = lib.mkIf (cfg.models != { }) {
-      text = ''
-        import { readFileSync } from "node:fs";
+        ".pi/agent/extensions/exec.ts".source = ./pi-exec/extension.ts;
+        ".pi/agent/extensions/turn-aborted.ts".source = ./pi-turn-aborted/extension.ts;
+        ".pi/agent/extensions/web-access.ts" = lib.mkIf (cfg.searchBaseURL != null) {
+          text = ''
+            export { default } from "${piWebAccess}/lib/node_modules/pi-web-access/index.ts";
+          '';
+        };
+        ".pi/agent/extensions/litellm.ts" = lib.mkIf (cfg.models != { }) {
+          text = ''
+            import { readFileSync } from "node:fs";
 
-        export default function (pi) {
-          const basePath = ${builtins.toJSON modelBasePath};
-          const configuredBaseUrl = ${builtins.toJSON cfg.modelBaseURL};
-          const baseUrl = process.env.BEACOWORKS_MODELS_API_BASE
-            || configuredBaseUrl
-            || (basePath ? readFileSync(basePath, "utf8").trim() : "");
-          if (!baseUrl) return;
-          pi.registerProvider("litellm", {
-            baseUrl,
-            api: "openai-completions",
-            apiKey: process.env.BEACOWORKS_MODELS_API_KEY
-              ? "$BEACOWORKS_MODELS_API_KEY"
-              : ${builtins.toJSON (if modelKeyPath != null then "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg modelKeyPath}" else "$BEACOWORKS_MODELS_API_KEY")},
-            models: ${builtins.toJSON models},
-          });
-        }
-      '';
-    };
+            export default function (pi) {
+              const basePath = ${builtins.toJSON modelBasePath};
+              const configuredBaseUrl = ${builtins.toJSON cfg.modelBaseURL};
+              const baseUrl = process.env.BEACOWORKS_MODELS_API_BASE
+                || configuredBaseUrl
+                || (basePath ? readFileSync(basePath, "utf8").trim() : "");
+              if (!baseUrl) return;
+              pi.registerProvider("litellm", {
+                baseUrl,
+                api: "openai-completions",
+                apiKey: process.env.BEACOWORKS_MODELS_API_KEY
+                  ? "$BEACOWORKS_MODELS_API_KEY"
+                  : ${builtins.toJSON (if modelKeyPath != null then "!${pkgs.coreutils}/bin/cat ${lib.escapeShellArg modelKeyPath}" else "$BEACOWORKS_MODELS_API_KEY")},
+                models: ${builtins.toJSON models},
+              });
+            }
+          '';
+        };
+      }
+    ];
 
     home.activation.piSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       settings=${lib.escapeShellArg "${config.home.homeDirectory}/.pi/agent/settings.json"}

@@ -80,6 +80,8 @@ let
   agentSkills = {
     kdocs = kdocsSkill;
   };
+  pstackSrc = pkgs.callPackage ./pstack/source.nix { };
+  opencodePstack = pkgs.callPackage ./opencode-pstack/package.nix { };
 in
 {
   imports = [
@@ -98,9 +100,18 @@ in
     modelBaseURL = "https://models.beaco.works/v1";
     rulesFile = agentContextFile;
     searchBaseURL = "https://search.beaco.works";
+    skills = {
+      pstack = "${pstackSrc}/skills";
+    };
   };
 
-  home.file."docs/agent/AGENTS.md".source = agentRoleFile;
+  home.file = {
+    "docs/agent/AGENTS.md".source = agentRoleFile;
+    ".agents/pstack-models.md".source = ./pstack/models.md;
+    ".config/opencode/pstack-models.md".source = ./pstack/models.md;
+    ".gemini/config/plugins/pstack".source = pstackSrc;
+    ".codex/skills/pstack".source = "${pstackSrc}/skills";
+  };
 
   programs.claude-code = {
     enable = true;
@@ -139,7 +150,10 @@ in
     };
     settings = {
       compaction.auto = true;
-      plugin = [ "@warp-dot-dev/opencode-warp" ];
+      plugin = [
+        "@warp-dot-dev/opencode-warp"
+        "${opencodePstack}/lib/node_modules/pstack"
+      ];
       permission = "allow";
       disabled_providers = [
         "zen"
