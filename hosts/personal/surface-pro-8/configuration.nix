@@ -9,6 +9,11 @@
     ../../../modules/nixos/bootvine.nix
     ../../../modules/nixos/hyprland.nix
     ../../../modules/nixos/tpm-sops.nix
+    ../../../modules/nixos/tpm-ssh.nix
+  ];
+
+  home-manager.users.beacon.imports = [
+    ../../../modules/home/tpm-ssh.nix
   ];
 
   networking.hostName = "surface-pro-8";

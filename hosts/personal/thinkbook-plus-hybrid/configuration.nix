@@ -152,6 +152,7 @@ in
     ./hardware-configuration.nix
     ../common/nixos-configuration.nix
     ../../../modules/nixos/hyprland.nix
+    ../../../modules/nixos/tpm-ssh.nix
   ];
 
   networking.hostName = "thinkbook-plus-hybrid";
@@ -170,6 +171,10 @@ in
       - If a Type-C port or keyboard stops responding completely, perform a hardware power reset by holding the power button for over 60 seconds while powered on.
     '';
   };
+
+  home-manager.users.beacon.imports = [
+    ../../../modules/home/tpm-ssh.nix
+  ];
 
   home-manager.users.beacon.beacoworks.agent.tools.hybrid-display-recover = {
     category = "ops";

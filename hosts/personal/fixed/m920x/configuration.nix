@@ -17,6 +17,11 @@
     ../../common/nixos-configuration.nix
     ../../../../modules/nixos/hyprland.nix
     ../../../../modules/nixos/comin.nix
+    ../../../../modules/nixos/tpm-ssh.nix
+  ];
+
+  home-manager.users.beacon.imports = [
+    ../../../../modules/home/tpm-ssh.nix
   ];
 
   networking.hostName = "m920x";
