@@ -90,26 +90,30 @@ let
     reverse-engineering = "Reverse Engineering";
   };
 
-  renderToolRow =
+  renderToolDoc =
     name:
     let
       t = cfg.tools.${name};
-      check = if t.authCheck != null then "`${t.authCheck}`" else "-";
     in
-    "| `${t.command}` | ${t.description} | ${check} |";
+    ''
+      # `${t.command}`
 
-  renderCategory =
-    category:
-    let
-      names = builtins.filter (n: cfg.tools.${n}.category == category) toolNames;
-    in
-    lib.optionalString (names != [ ]) ''
-      ## ${categoryTitles.${category}}
-
-      | Command | Purpose | Check |
-      | --- | --- | --- |
-      ${lib.concatMapStringsSep "\n" renderToolRow names}
+      - Category: ${categoryTitles.${t.category}}
+      - Purpose: ${t.description}
+      ${lib.optionalString (t.authCheck != null) "- Auth check: `${t.authCheck}`\n"}- Help: `${t.command} --help`
+      ${lib.optionalString (t.notes != "") ("\n" + t.notes)}
     '';
+
+  toolDocEntries = map (
+    name:
+    let
+      t = cfg.tools.${name};
+    in
+    {
+      name = "tools/${t.command}.md";
+      path = pkgs.writeText "agent-tool-${t.command}.md" (renderToolDoc name);
+    }
+  ) toolNames;
 
   toolsSummary = lib.concatStringsSep ", " (map (n: "`${cfg.tools.${n}.command}`") toolNames);
 
@@ -128,7 +132,7 @@ let
     Canonical path: `/etc/beacoworks/agent/` (user mirror: `~/.agents/docs/`).
 
     - [device.md](device.md): host or container identity, Nix/unstable commands, TPM/YubiKey hardware auth, and dynamic checks.
-    - [tools.md](tools.md): CLI tools installed in this profile and how to verify their auth state.
+    - `tools/`: one file per installed CLI (`ls /etc/beacoworks/agent/tools/` to see available commands; read `tools/<cmd>.md` on demand).
     - [role.md](role.md): runtime identity and privilege boundaries (`${cfg.role}`).
     ${lib.optionalString (cfg.runtimeKind == "coder-oci") "- [runtime.md](runtime.md): per-workspace credentials, git identity, and mounted secrets generated at container boot."}
   '';
@@ -165,33 +169,23 @@ let
     ${lib.optionalString (cfg.extraDeviceNotes != "") ("\n" + cfg.extraDeviceNotes)}
   '';
 
-  toolsDoc = ''
-    # Installed CLI Tools (${hostName} / ${cfg.role})
-
-    Generated from Nix Home Manager configuration for this profile. Use `<cmd> --help` for full flags.
-    If a tool is not listed here, pull it ad-hoc with `nix shell nixpkgs#<pkg>` or `nix shell nixpkgs-unstable#<pkg>`.
-
-    ${lib.concatStringsSep "\n" (builtins.filter (s: s != "") (map renderCategory categoryOrder))}
-  '';
-
-  docsPackage = pkgs.linkFarm "beacoworks-agent-docs-${hostName}-${cfg.role}" [
-    {
-      name = "INDEX.md";
-      path = pkgs.writeText "agent-docs-index.md" indexDoc;
-    }
-    {
-      name = "device.md";
-      path = pkgs.writeText "agent-docs-device.md" deviceDoc;
-    }
-    {
-      name = "tools.md";
-      path = pkgs.writeText "agent-docs-tools.md" toolsDoc;
-    }
-    {
-      name = "role.md";
-      path = agentRoleFile;
-    }
-  ];
+  docsPackage = pkgs.linkFarm "beacoworks-agent-docs-${hostName}-${cfg.role}" (
+    [
+      {
+        name = "INDEX.md";
+        path = pkgs.writeText "agent-docs-index.md" indexDoc;
+      }
+      {
+        name = "device.md";
+        path = pkgs.writeText "agent-docs-device.md" deviceDoc;
+      }
+      {
+        name = "role.md";
+        path = agentRoleFile;
+      }
+    ]
+    ++ toolDocEntries
+  );
 
   machineSummaryBlock = ''
     ## Current Machine & Preinstalled Tools
@@ -246,7 +240,7 @@ in
               category = lib.mkOption {
                 type = lib.types.enum categoryOrder;
                 default = "ops";
-                description = "Section heading in tools.md.";
+                description = "Category label rendered in tools/<command>.md.";
               };
               description = lib.mkOption {
                 type = lib.types.str;
@@ -257,12 +251,17 @@ in
                 default = null;
                 description = "Optional command to verify runtime authentication.";
               };
+              notes = lib.mkOption {
+                type = lib.types.lines;
+                default = "";
+                description = "Optional usage notes appended to tools/<command>.md.";
+              };
             };
           }
         )
       );
       default = { };
-      description = "Structured CLI inventory used to install packages and generate tools.md.";
+      description = "Structured CLI inventory used to install packages and generate tools/<command>.md.";
     };
 
     extraDeviceNotes = lib.mkOption {
@@ -275,7 +274,7 @@ in
       type = lib.types.package;
       readOnly = true;
       internal = true;
-      description = "Generated linkFarm containing INDEX.md, device.md, tools.md, and role.md.";
+      description = "Generated linkFarm containing INDEX.md, device.md, role.md, and tools/*.md.";
     };
 
     contextText = lib.mkOption {
@@ -303,7 +302,7 @@ in
     home.file = {
       ".agents/docs/INDEX.md".source = "${docsPackage}/INDEX.md";
       ".agents/docs/device.md".source = "${docsPackage}/device.md";
-      ".agents/docs/tools.md".source = "${docsPackage}/tools.md";
+      ".agents/docs/tools".source = "${docsPackage}/tools";
       ".agents/docs/role.md".source = "${docsPackage}/role.md";
     };
   };

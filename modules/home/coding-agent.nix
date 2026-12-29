@@ -129,12 +129,18 @@ in
       category = "forge";
       description = "Forgejo CLI for issues, PRs, reviews, and repos on forgejo.beaco.works.";
       authCheck = "tea login list";
+      notes = ''
+        Default login name is `forgejo` (`https://forgejo.beaco.works`). Prefer `tea` and ordinary `git` over web scraping or GitHub skills for Forgejo remotes.
+      '';
     };
     gh = {
       package = unstablePkgs.gh;
       category = "forge";
       description = "GitHub CLI for repos, issues, PRs, releases, and API queries.";
       authCheck = "gh auth status";
+      notes = ''
+        Prefer `gh repo view`, `gh pr view`, `gh issue view`, or `gh api` over fetching GitHub HTML pages.
+      '';
     };
     multica = {
       package = multicaCli;
