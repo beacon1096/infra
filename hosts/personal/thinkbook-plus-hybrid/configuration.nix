@@ -8,6 +8,10 @@
   ];
 
   networking.hostName = "thinkbook-plus-hybrid";
+  beacoworks.agentHost = {
+    deviceSummary = "Portable laptop (ThinkBook Plus Gen5 Hybrid); primary human-attended workstation.";
+    humanAttended = true;
+  };
 
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto;

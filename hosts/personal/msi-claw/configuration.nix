@@ -18,6 +18,10 @@
   ];
 
   networking.hostName = "msi-claw";
+  beacoworks.agentHost = {
+    deviceSummary = "Portable gaming handheld (MSI Claw 8+ AI, Lunar Lake); human-attended.";
+    humanAttended = true;
+  };
 
   services.tailscale.package = pkgs.tailscale;
 

@@ -13,6 +13,7 @@
   ];
 
   networking.hostName = "nuc11";
+  beacoworks.agentHost.deviceSummary = "Fixed personal workstation (Intel NUC11 Extreme, Titan RTX, Sunshine + Strata); usually accessed remotely from laptop, no YubiKey attached.";
   time.timeZone = "Asia/Shanghai";
   system.stateVersion = lib.mkForce "26.05";
 

@@ -25,6 +25,7 @@ in
   ];
 
   networking.hostName = "microserver-gen10plus";
+  beacoworks.agentHost.deviceSummary = "Fixed home server (HPE MicroServer Gen10 Plus, 64GB ECC, RAID5); unattended, no YubiKey attached.";
 
   users.users.beacon.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILq9pqxaMiRkshacs8JO2wxH28QfoxbgXoosDgvnyLVE root@thinkbook-plus-hybrid"

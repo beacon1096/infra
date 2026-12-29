@@ -12,6 +12,7 @@
   ];
 
   networking.hostName = "beacon-mac-mini-m4";
+  beacoworks.agentHost.deviceSummary = "Fixed ARM64 host (Mac mini M4, 32GB, 10GbE, Aurora NixOS); native aarch64-linux builder and Forgejo runner, unattended, no YubiKey attached.";
   time.timeZone = "Asia/Shanghai";
   system.stateVersion = lib.mkForce "26.05";
 

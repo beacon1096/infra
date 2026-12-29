@@ -20,6 +20,7 @@
   ];
 
   networking.hostName = "m920x";
+  beacoworks.agentHost.deviceSummary = "Fixed home server (Lenovo M920x Tiny, Tesla P4); unattended, no YubiKey attached.";
 
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-server-lto;

@@ -14,6 +14,19 @@ let
   hostName = config.networking.hostName or "darwin";
 in
 {
+  options.beacoworks.agentHost = {
+    deviceSummary = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Concise one-line description of this machine for generated agent docs.";
+    };
+    humanAttended = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Whether a human usually operates this machine directly and may have a YubiKey plugged in.";
+    };
+  };
+
   config = lib.mkIf hasBeaconAgentDocs {
     environment.etc."beacoworks/agent".source =
       config.home-manager.users.beacon.beacoworks.agent.docsPackage;

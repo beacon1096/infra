@@ -12,6 +12,10 @@
   ];
 
   networking.hostName = "surface-pro-8";
+  beacoworks.agentHost = {
+    deviceSummary = "Portable tablet workstation (Surface Pro 8, linux-surface kernel); human-attended.";
+    humanAttended = true;
+  };
 
   beacoworks.bootvine.enable = true;
 

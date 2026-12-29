@@ -37,10 +37,10 @@ let
     else
       "Coder OCI container (${pkgs.stdenv.hostPlatform.system})";
 
-  nixDaemonSshSock = lib.attrByPath [ "systemd" "services" "nix-daemon" "environment" "SSH_AUTH_SOCK" ] null osConfig;
-  hasTpmSsh =
-    (config.systemd.user.services ? ssh-tpm-agent)
-    || (nixDaemonSshSock == "/run/user/1000/ssh-tpm-agent.sock");
+  deviceSummary = lib.attrByPath [ "beacoworks" "agentHost" "deviceSummary" ] "" osConfig;
+  humanAttended = lib.attrByPath [ "beacoworks" "agentHost" "humanAttended" ] false osConfig;
+
+  hasTpmSsh = config.systemd.user.services ? ssh-tpm-agent;
   tpmSopsKeyFile =
     let
       envPath = lib.attrByPath [ "environment" "variables" "SOPS_AGE_KEY_FILE" ] null osConfig;
@@ -56,7 +56,8 @@ let
       null;
 
   hasYubiKeySupport =
-    cfg.runtimeKind != "coder-oci"
+    humanAttended
+    && cfg.runtimeKind != "coder-oci"
     && (
       (lib.attrByPath [ "security" "pam" "u2f" "enable" ] false osConfig)
       || (lib.attrByPath [ "services" "pcscd" "enable" ] false osConfig)
@@ -143,6 +144,7 @@ let
     - Host / Runtime: `${hostName}`
     - Platform: `${platformLabel}`
     - Role: `${cfg.role}`
+    ${lib.optionalString (deviceSummary != "") "- Summary: ${deviceSummary}\n"}- Human-attended: `${lib.boolToString humanAttended}`
     - Nix distributed builds: `${lib.boolToString hasDistributedBuilds}`
     - Nix sandbox: ${if cfg.runtimeKind == "coder-oci" then "`false` (interactive eval only; do not run full NixOS/darwin PR closure builds here)" else "check with `nix config show sandbox`"}
     ${lib.optionalString (mcpServerNames != [ ]) "- Configured MCP servers: ${lib.concatStringsSep ", " (map (m: "`${m}`") mcpServerNames)} (verify which ones are exposed by the active CLI before calling)"}
@@ -191,7 +193,7 @@ let
     ## Current Machine & Preinstalled Tools
 
     - Host: `${hostName}` | Platform: `${platformLabel}` | Role: `${cfg.role}`
-    - Installed CLIs: ${toolsSummary}
+    ${lib.optionalString (deviceSummary != "") "- Machine: ${deviceSummary}\n"}- Installed CLIs: ${toolsSummary}
     ${lib.concatStringsSep "\n" authSummaryLines}
     - Full device, tool, and dynamic check docs: `/etc/beacoworks/agent/INDEX.md` (user mirror `~/.agents/docs/INDEX.md`).${lib.optionalString (cfg.runtimeKind == "coder-oci") " Workspace runtime mounts: `~/.agents/docs/runtime.md`."}
   '';

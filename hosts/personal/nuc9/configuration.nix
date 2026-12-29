@@ -13,6 +13,7 @@
   ];
 
   networking.hostName = "nuc9";
+  beacoworks.agentHost.deviceSummary = "Fixed personal workstation (Intel NUC9 vPro, RTX A2000, Sunshine + Strata); unattended, no YubiKey attached.";
   time.timeZone = "Asia/Shanghai";
   system.stateVersion = lib.mkForce "26.05";
 
