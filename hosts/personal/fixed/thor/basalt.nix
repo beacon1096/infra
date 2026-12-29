@@ -38,11 +38,16 @@ in
       default = "Muse-Glimmer-1.5-30B-NVFP4";
       description = "OpenAI model alias exposed by Thor Basalt.";
     };
+    uncensoredModelName = lib.mkOption {
+      type = lib.types.str;
+      default = "Muse-Glimmer-1.5-30B-NVFP4-uncensored";
+      description = "OpenAI model alias exposed by Thor Basalt with the decode-only refusal-direction control vector.";
+    };
   };
 
   config.systemd.services = {
     thor-basalt = {
-      description = "Thor Muse-Glimmer-1.5-30B Basalt NVFP4 native (explicit start only)";
+      description = "Thor Muse-Glimmer-1.5-30B Basalt v0.12.0 NVFP4 native (explicit start only)";
       requires = [ "docker.service" "thor-basalt-memwatch.service" ];
       bindsTo = [ "thor-basalt-memwatch.service" ];
       after = [ "docker.service" "thor-basalt-memwatch.service" ] ++ otherUnits;
@@ -54,6 +59,7 @@ in
         PARALLEL = toString cfg.parallel;
         PORT = toString config.services.thorInference.proxyPort;
         SERVED_MODEL_NAME = cfg.servedModelName;
+        UNCENSORED_MODEL_NAME = cfg.uncensoredModelName;
       };
       serviceConfig = {
         Type = "exec";

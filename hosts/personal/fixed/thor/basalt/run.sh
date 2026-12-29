@@ -2,7 +2,7 @@
 set -euo pipefail
 
 container=thor-basalt
-image=sha256:1db80ea24bfbea8d9a1673ed9a060d94eee7e65a9a05b426a60e4d5b740cc9f5
+image=sha256:f23724a30278731e3b25e0685a9fa239916e8072dca1fa8157902a3ad074c262
 : "${RUNTIME_DIR:?Set RUNTIME_DIR to the unit runtime directory}"
 : "${INVOCATION_ID:?Run through the managed systemd unit}"
 [[ "$INVOCATION_ID" =~ ^[0-9a-f]{32}$ ]]
@@ -31,6 +31,7 @@ esac
 : "${PARALLEL:=8}"
 : "${PORT:=8890}"
 : "${SERVED_MODEL_NAME:=Muse-Glimmer-1.5-30B-NVFP4}"
+: "${UNCENSORED_MODEL_NAME:=Muse-Glimmer-1.5-30B-NVFP4-uncensored}"
 [[ "$PARALLEL" =~ ^[1-8]$ ]]
 [[ "$PORT" =~ ^[0-9]+$ ]]
 test -d "$RUNTIME_DIR"
@@ -70,6 +71,16 @@ if not model_file.is_relative_to(model_dir) or not model_file.is_file():
     sys.exit("Missing model artifact")
 if model_file.stat().st_size != required["size"]:
     sys.exit("Model artifact size mismatch")
+
+adapter_dir = (root / "adapters").resolve(strict=True)
+adapter_file = (adapter_dir / "Muse-Glimmer-1.5-30B-refusal-direction.gguf").resolve(strict=True)
+if not adapter_file.is_relative_to(adapter_dir) or not adapter_file.is_file():
+    sys.exit("Missing refusal-direction adapter artifact")
+adapter_bytes = adapter_file.read_bytes()
+if len(adapter_bytes) != 1360256:
+    sys.exit("Adapter artifact size mismatch")
+if hashlib.sha256(adapter_bytes).hexdigest() != "9665431790c4797100c66a4c48a0e548ee8cb06e43db078e3841bfbdd9d165fe":
+    sys.exit("Adapter artifact SHA256 mismatch")
 PY
 
 if ! awk '/^MemAvailable:/ { found=1; available=$2 }
@@ -85,6 +96,7 @@ install -d -m 0700 "$CACHE_DIR/cache" "$CACHE_DIR/nv"
 
 jq -n \
     --arg alias "$SERVED_MODEL_NAME" \
+    --arg uncensored_alias "$UNCENSORED_MODEL_NAME" \
     --argjson max_running "$PARALLEL" \
     --argjson port "$PORT" \
     '{
@@ -97,6 +109,15 @@ jq -n \
           "max-context": 262144,
           "max-running": $max_running,
           vision: "dynamic"
+        },
+        {
+          alias: $uncensored_alias,
+          base: $alias,
+          adapter: {
+            file: "/adapters/Muse-Glimmer-1.5-30B-refusal-direction.gguf",
+            mode: "project",
+            "decode-only": true
+          }
         }
       ],
       engine: {
@@ -123,6 +144,7 @@ exec docker run --rm --name "$container" --pull=never \
     --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 \
     --env CUDA_CACHE_PATH=/cache/nv \
     --mount "type=bind,src=$MODEL_ROOT/model,dst=/model,readonly" \
+    --mount "type=bind,src=$MODEL_ROOT/adapters,dst=/adapters,readonly" \
     --mount "type=bind,src=$cfg_file,dst=/run/basalt/config.json,readonly" \
     --mount "type=bind,src=$CACHE_DIR/cache,dst=/cache" \
     --mount "type=bind,src=$CACHE_DIR/nv,dst=/cache/nv" \
