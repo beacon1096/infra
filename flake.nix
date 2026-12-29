@@ -94,6 +94,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    rea.url = "github:morluto/rea";
+
     nchnroutes-src = {
       url = "github:dndx/nchnroutes";
       flake = false;
@@ -231,6 +233,7 @@
 
     homeManagerModules = {
       pi = ./modules/home/pi.nix;
+      rea = ./modules/home/rea.nix;
       desktopTheme = ./modules/home/desktop-theme.nix;
     };
 

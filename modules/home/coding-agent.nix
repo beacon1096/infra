@@ -87,7 +87,10 @@ in
     ./agent-role.nix
     ./mcp.nix
     ./pi.nix
+    ./rea.nix
   ];
+
+  beacon.rea.enable = lib.mkDefault true;
 
   beacon.pi = {
     enable = true;

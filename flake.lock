@@ -890,6 +890,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_9": {
+      "locked": {
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": "flake-parts_3",
@@ -999,6 +1015,24 @@
         "type": "github"
       }
     },
+    "rea": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_9"
+      },
+      "locked": {
+        "lastModified": 1798297555,
+        "narHash": "sha256-oMBkbl27/r3X4SJ5HH08n6qgPewgWVAyoM7+RVyDE3g=",
+        "owner": "morluto",
+        "repo": "rea",
+        "rev": "456a9557ae8b9d24fd4e9d041235a74f610c7ac1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "morluto",
+        "repo": "rea",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "aurora": "aurora",
@@ -1025,6 +1059,7 @@
         "nur": "nur",
         "paseo": "paseo",
         "pi-nixpkgs": "pi-nixpkgs",
+        "rea": "rea",
         "sops-nix": "sops-nix",
         "strata-file-manager": "strata-file-manager"
       }
