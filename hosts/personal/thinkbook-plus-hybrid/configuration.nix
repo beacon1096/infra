@@ -1,14 +1,41 @@
 { inputs, pkgs, lib, ... }:
 
 let
+  hybridDisplaySnapshot = pkgs.writeShellApplication {
+    name = "hybrid-display-snapshot";
+    runtimeInputs = with pkgs; [ coreutils gawk hyprland jq util-linux ];
+    text = ''
+      echo "Hybrid display $1 result=''${SERVICE_RESULT:-pending} vt=$(cat /sys/class/tty/tty0/active)"
+      shopt -s nullglob
+      for panel in /sys/class/drm/card*-eDP-1; do
+        card=''${panel##*/card}
+        card=''${card%%-*}
+        for f in "$panel"/{status,enabled,dpms} /sys/class/backlight/intel_backlight/{brightness,actual_brightness,bl_power}; do
+          echo "''${f##*/}=$(cat "$f")"
+        done
+        awk -v card="$card" 'NR == 1 || $3 == card' "/sys/kernel/debug/dri/$card/clients" || true
+        for aux in "$panel"/drm_dp_aux*; do
+          echo "eDP DPCD link status 0x202-207"
+          timeout 1s dd if="/dev/''${aux##*/}" bs=6 iflag=skip_bytes skip=514 count=1 status=none | od -An -tx1 || true
+        done
+      done
+
+      hypr() {
+        runuser -u beacon -- env XDG_RUNTIME_DIR=/run/user/1000 timeout 1s hyprctl -i 0 -j "$@"
+      }
+      hypr monitors all | jq -c '.[] | {name,width,height,disabled,dpmsStatus,reserved}' || true
+      hypr layers | jq -c 'to_entries[] | {name:.key,waybar:[.value.levels[][] | select(.namespace=="waybar") | .h]}' || true
+    '';
+  };
+
   hybridDisplayRecover = pkgs.writeShellApplication {
     name = "hybrid-display-recover";
     runtimeInputs = with pkgs; [
       coreutils
       findutils
-      gawk
       gnugrep
       hyprland
+      jq
       kbd
       procps
       systemd
@@ -26,9 +53,9 @@ let
       Recover ThinkBook Plus Hybrid eDP-1 black screen after Android -> PC switch
       without restarting Hyprland or losing open windows.
 
-      Without --force: runs Hyprland DPMS off/on first, then escalates to DRM
-      connector off/detect + VT bounce only if kernel eDP/backlight stays off.
-      With --force: runs DRM connector off/detect + VT bounce directly.
+      By default, cycle only eDP-1 via Hyprland DPMS and check the panel.
+      --force resets the DRM connector and switches virtual terminals.
+      This can leave external displays stuck on a text console.
       EOF
             exit 0
             ;;
@@ -76,75 +103,77 @@ let
           brightness=$(cat "$backlightDir/brightness" 2>/dev/null || echo 0)
           actual=$(cat "$backlightDir/actual_brightness" 2>/dev/null || echo 0)
           [ "$bl_power" = "0" ] || return 1
-          if [ "$brightness" != "0" ] && [ "$actual" = "0" ]; then
+          if [ "$brightness" != "$actual" ]; then
             return 1
           fi
         fi
         return 0
       }
 
+      dpmsResult=0
       if [ "$force" -eq 0 ]; then
-        run_hyprctl dispatch dpms off eDP-1 >/dev/null 2>&1 || true
+        run_hyprctl dispatch 'hl.dsp.dpms({action="off", monitor="eDP-1"})' || dpmsResult=$?
         sleep 2
-        run_hyprctl dispatch dpms on eDP-1 >/dev/null 2>&1 || true
+        run_hyprctl dispatch 'hl.dsp.dpms({action="on", monitor="eDP-1"})' || dpmsResult=$?
         sleep 2
-        if panel_is_live; then
-          exit 0
+      else
+        desktopVt=$(fgconsole 2>/dev/null || echo 1)
+        case "$desktopVt" in
+          ""|*[!0-9]*) desktopVt=1 ;;
+        esac
+
+        occupiedVts=$(loginctl list-sessions --no-legend)
+        bounceVt=""
+        for candidate in 2 3 4 5 6; do
+          if [ "$candidate" != "$desktopVt" ] && ! printf '%s\n' "$occupiedVts" | grep -qw "tty$candidate"; then
+            bounceVt="$candidate"
+            break
+          fi
+        done
+        if [ -z "$bounceVt" ]; then
+          echo "hybrid-display-recover: no free VT available for bounce" >&2
+          exit 1
         fi
-      fi
 
-      desktopVt=$(fgconsole 2>/dev/null || echo 1)
-      case "$desktopVt" in
-        ""|*[!0-9]*) desktopVt=1 ;;
-      esac
+        restore() {
+          set +e
+          printf 'detect\n' > "$panelStatus"
+          chvt "$desktopVt"
+        }
+        trap restore EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
 
-      occupiedVts=$(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $5}' || true)
-      bounceVt=""
-      for candidate in 2 3 4 5 6; do
-        if [ "$candidate" != "$desktopVt" ] && ! printf '%s\n' "$occupiedVts" | grep -qx "tty$candidate"; then
-          bounceVt="$candidate"
-          break
-        fi
-      done
-      if [ -z "$bounceVt" ]; then
-        echo "hybrid-display-recover: no free VT available for bounce" >&2
-        exit 1
-      fi
-
-      restore() {
-        set +e
-        printf 'detect\n' > "$panelStatus"
+        printf 'off\n' > "$panelStatus"
+        chvt "$bounceVt"
+        sleep 1
         chvt "$desktopVt"
-      }
-      trap restore EXIT
-      trap 'exit 130' INT
-      trap 'exit 143' TERM
+        sleep 2
 
-      printf 'off\n' > "$panelStatus"
-      chvt "$bounceVt"
-      sleep 1
-      chvt "$desktopVt"
-      sleep 2
-
-      printf 'detect\n' > "$panelStatus"
-      chvt "$bounceVt"
-      sleep 1
-      chvt "$desktopVt"
-      sleep 3
-
-      if ! runuser -u beacon -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user restart waybar.service >/dev/null 2>&1; then
-        if pgrep -u beacon -x waybar >/dev/null 2>&1; then
-          pkill -u beacon -x waybar || true
-          sleep 1
-          run_hyprctl dispatch exec waybar >/dev/null 2>&1 || true
-        fi
+        printf 'detect\n' > "$panelStatus"
+        chvt "$bounceVt"
+        sleep 1
+        chvt "$desktopVt"
+        sleep 3
       fi
 
       echo "eDP-1: status=$(cat "$panelStatus") enabled=$(cat "$panelDir/enabled") dpms=$(cat "$panelDir/dpms")"
       if [ -d "$backlightDir" ]; then
         echo "backlight: brightness=$(cat "$backlightDir/brightness") actual=$(cat "$backlightDir/actual_brightness") bl_power=$(cat "$backlightDir/bl_power")"
       fi
+      if [ "$dpmsResult" -ne 0 ]; then
+        echo "hybrid-display-recover: Hyprland DPMS failed ($dpmsResult)" >&2
+        exit "$dpmsResult"
+      fi
       panel_is_live
+
+      waybarPattern='waybar|\.waybar-wrapped'
+      if pgrep -u beacon -x "$waybarPattern" >/dev/null; then
+        layers=$(run_hyprctl -j layers)
+        if ! jq -e 'any(."eDP-1".levels[][]; .namespace == "waybar")' <<< "$layers" >/dev/null; then
+          pkill -USR2 -u beacon -x "$waybarPattern"
+        fi
+      fi
     '';
   };
 in
@@ -166,9 +195,9 @@ in
 
       After switching the detachable tablet from Android back to PC, i915/Aquamarine can leave `eDP-1` black with a stuck page flip (`Cannot commit when a page-flip is awaiting`). Hyprland `dpms on` may still report `ok` while kernel state stays `disabled` / `Off` / `bl_power=4`.
 
-      - Check real kernel state before trusting `hyprctl`: `cat /sys/class/drm/card*-eDP-1/{status,enabled,dpms}` and `cat /sys/class/backlight/intel_backlight/{brightness,actual_brightness,bl_power}` (healthy: `connected` / `enabled` / `On`, `bl_power=0`, non-zero `actual_brightness`).
-      - Auto-recovery runs on USB touchscreen reconnect (`04f3:42ea`) via `hybrid-display-resume.service`.
-      - Manual recovery without killing Hyprland or open windows: `sudo hybrid-display-recover` (or `sudo hybrid-display-recover --force` to run the DRM `off`/`detect` + VT bounce directly and restart `waybar`).
+      - Check real kernel state before trusting `hyprctl`: `cat /sys/class/drm/card*-eDP-1/{status,enabled,dpms}` and `cat /sys/class/backlight/intel_backlight/{brightness,actual_brightness,bl_power}` (healthy: `connected` / `enabled` / `On`, `bl_power=0`, `actual_brightness` matching `brightness`).
+      - Auto-recovery runs on USB touchscreen reconnect (`04f3:42ea`) via `hybrid-display-resume.service`. Read both snapshots with `journalctl -b -u hybrid-display-resume.service`.
+      - Manual recovery without killing Hyprland or open windows: `sudo hybrid-display-recover`. Use `--force` only as a last resort. Switching VTs can leave external displays stuck on a text console.
       - Full diagnosis notes: `docs/inventory/mobile/thinkbook-plus-hybrid-display-recovery.md` in `infra`.
       - If a Type-C port or keyboard stops responding completely, perform a hardware power reset by holding the power button for over 60 seconds while powered on.
     '';
@@ -182,7 +211,7 @@ in
     category = "ops";
     description = "Recover ThinkBook Plus Hybrid eDP-1 black screen after Android -> PC switch without killing Hyprland.";
     notes = ''
-      Run as root: `sudo hybrid-display-recover` (fast DPMS check then automatic DRM `off`/`detect` + VT bounce fallback) or `sudo hybrid-display-recover --force`.
+      Run as root: `sudo hybrid-display-recover` to cycle eDP-1 via DPMS. Only `--force` switches VTs, which can stall external displays.
     '';
   };
 
@@ -251,6 +280,8 @@ in
     serviceConfig = {
       Type = "oneshot";
       TimeoutStartSec = "45s";
+      ExecStartPre = "-${pkgs.coreutils}/bin/timeout -k 1s 4s ${lib.getExe hybridDisplaySnapshot} before";
+      ExecStopPost = "-${pkgs.coreutils}/bin/timeout -k 1s 4s ${lib.getExe hybridDisplaySnapshot} after";
     };
     script = ''
       sleep 3
