@@ -1,5 +1,5 @@
 # Shell — zsh + starship prompt
-{ ... }:
+{ lib, ... }:
 
 {
   programs.zsh = {
@@ -28,6 +28,19 @@
         set +a
       fi
     '';
+  };
+
+  programs.atuin = {
+    enable = lib.mkDefault true;
+    enableZshIntegration = true;
+    settings = {
+      sync_address = "https://atuin.beaco.works";
+      auto_sync = true;
+      sync_frequency = "5m";
+      search_mode = "fuzzy";
+      filter_mode = "global";
+      sync.mode = "full";
+    };
   };
 
   programs.starship = {

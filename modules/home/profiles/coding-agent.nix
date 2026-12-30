@@ -8,6 +8,8 @@
     ../coding-agent.nix
   ];
 
+  programs.atuin.enable = false;
+
   programs.fzf = {
     enable = true;
   };
