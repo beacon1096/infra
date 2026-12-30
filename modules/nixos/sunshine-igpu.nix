@@ -25,7 +25,7 @@ let
     export XDG_RUNTIME_DIR="$runtime_dir"
 
     # Only adjust resolution when the shared HDMI dummy plug is attached;
-    # resolve its connector name (e.g. HDMI-A-1) so keyword monitor overrides
+    # resolve its connector name (e.g. HDMI-A-1) so runtime hl.monitor overrides
     # static desc: rules in hyprland.lua, while leaving real monitors untouched.
     monitor_name=$(hyprctl monitors -j | jq -r --arg desc "$DUMMY_DESC" '.[] | select(.description == $desc) | .name' | head -n 1)
     [ -n "$monitor_name" ] || exit 0
@@ -50,14 +50,14 @@ let
           fi
         fi
 
-        hyprctl keyword monitor "''${monitor_name},''${width}x''${height}@''${fps},0x0,''${scale}" >/dev/null
+        hyprctl eval "hl.monitor({ output = \"''${monitor_name}\", mode = \"''${width}x''${height}@''${fps}\", position = \"0x0\", scale = ''${scale} })" >/dev/null
         # Force an immediate compositor frame so Hyprland commits the DRM modeset
         # on an idle desktop before Sunshine starts KMS capture.
         hyprctl dispatch movecursor 10 10 >/dev/null || true
         sleep 0.2
         ;;
       reset)
-        hyprctl keyword monitor "''${monitor_name},''${DEFAULT_MODE},0x0,''${DEFAULT_SCALE}" >/dev/null
+        hyprctl eval "hl.monitor({ output = \"''${monitor_name}\", mode = \"''${DEFAULT_MODE}\", position = \"0x0\", scale = ''${DEFAULT_SCALE} })" >/dev/null
         hyprctl dispatch movecursor 10 10 >/dev/null || true
         ;;
     esac
@@ -108,7 +108,7 @@ in
 
   # Apply the 1080p@120 default via connector name on Hyprland startup rather than
   # a static desc: monitor rule (static desc: rules in hyprland.lua take precedence
-  # over runtime keyword monitor updates on Hyprland 0.55).
+  # over runtime hl.monitor updates on Hyprland 0.55+).
   home-manager.users.beacon.wayland.windowManager.hyprland.settings = {
     env = [
       { _args = [ "AQ_DRM_DEVICES" "/dev/dri/intel-igpu" ]; }

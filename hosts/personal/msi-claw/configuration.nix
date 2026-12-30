@@ -30,24 +30,12 @@
 
   services.tailscale.package = pkgs.tailscale;
 
-  home-manager.users.beacon.wayland.windowManager.hyprland.settings.monitor = lib.mkForce [
+  home-manager.users.beacon.wayland.windowManager.hyprland.settings.monitor = lib.mkBefore [
     {
       output = "eDP-1";
       mode = "preferred";
       position = "auto";
       scale = 2;
-    }
-    {
-      output = "desc:Xiaomi Corporation Mi Monitor 5877500072985";
-      mode = "3840x2160@60";
-      position = "auto";
-      scale = 1.5;
-    }
-    {
-      output = "";
-      mode = "preferred";
-      position = "auto";
-      scale = 1;
     }
   ];
 

@@ -55,25 +55,29 @@ in
     enable = true;
     configType = "lua";
     settings = {
-      monitor = [
-        {
-          output = surfacePro8Display;
-          mode = "preferred";
-          position = "auto";
-          scale = 1.5;
-        }
-        {
-          output = xiaomi4kDisplay;
-          mode = "3840x2160@60";
-          position = "auto";
-          scale = 1.5;
-        }
-        {
-          output = "";
-          mode = "preferred";
-          position = "auto";
-          scale = 1;
-        }
+      monitor = lib.mkMerge [
+        [
+          {
+            output = surfacePro8Display;
+            mode = "preferred";
+            position = "auto";
+            scale = 1.5;
+          }
+          {
+            output = xiaomi4kDisplay;
+            mode = "3840x2160@60";
+            position = "auto";
+            scale = 1.5;
+          }
+        ]
+        (lib.mkAfter [
+          {
+            output = "";
+            mode = "preferred";
+            position = "auto";
+            scale = 1;
+          }
+        ])
       ];
 
       config = {
@@ -341,7 +345,6 @@ in
             "hyprland.start"
             (lib.generators.mkLuaInline ''
               function()
-                hl.exec_cmd("waybar")
                 hl.exec_cmd("mako")
                 hl.exec_cmd("hyprpaper")
                 hl.exec_cmd("fcitx5 -d")
@@ -355,6 +358,10 @@ in
   # ── Waybar (status bar) ─────────────────────────────────────
   programs.waybar = {
     enable = true;
+    systemd = {
+      enable = true;
+      targets = [ "hyprland-session.target" ];
+    };
     settings = {
       mainBar = {
         layer = "top";

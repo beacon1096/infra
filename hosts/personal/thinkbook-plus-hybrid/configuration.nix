@@ -132,10 +132,12 @@ let
       chvt "$desktopVt"
       sleep 3
 
-      if pgrep -u beacon -x waybar >/dev/null 2>&1; then
-        pkill -u beacon -x waybar || true
-        sleep 1
-        run_hyprctl dispatch exec waybar >/dev/null 2>&1 || true
+      if ! runuser -u beacon -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user restart waybar.service >/dev/null 2>&1; then
+        if pgrep -u beacon -x waybar >/dev/null 2>&1; then
+          pkill -u beacon -x waybar || true
+          sleep 1
+          run_hyprctl dispatch exec waybar >/dev/null 2>&1 || true
+        fi
       fi
 
       echo "eDP-1: status=$(cat "$panelStatus") enabled=$(cat "$panelDir/enabled") dpms=$(cat "$panelDir/dpms")"
@@ -231,18 +233,12 @@ in
     HandleLidSwitchExternalPower = "lock";
   };
 
-  home-manager.users.beacon.wayland.windowManager.hyprland.settings.monitor = lib.mkForce [
+  home-manager.users.beacon.wayland.windowManager.hyprland.settings.monitor = lib.mkBefore [
     {
       output = "eDP-1";
       mode = "2880x1800@60";
       position = "0x0";
       scale = 1.5;
-    }
-    {
-      output = "";
-      mode = "preferred";
-      position = "auto";
-      scale = 1;
     }
   ];
 

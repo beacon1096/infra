@@ -115,16 +115,6 @@ in
         ../../../../modules/home/desktop-tools.nix
       ];
       home.stateVersion = "26.05";
-      wayland.windowManager.hyprland.settings = {
-        monitor = lib.mkForce [
-          {
-            output = "";
-            mode = "preferred";
-            position = "auto";
-            scale = 1;
-          }
-        ];
-      };
     };
   };
 
