@@ -1,8 +1,8 @@
 ---
 # attic nar-store. Holds the content-addressable Nix store-path
-# archives. 100Gi matches the swarm-01 allocation. RWO because
-# the pod is single-replica (Recreate strategy). longhorn-r3 for
-# durability across single-node failure.
+# archives. Expanded to 250Gi for NixOS 26.11 fleet closures. RWO
+# because the pod is single-replica (Recreate strategy). longhorn-r3
+# for durability across single-node failure.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -12,4 +12,4 @@ spec:
   storageClassName: longhorn-r3
   resources:
     requests:
-      storage: 100Gi
+      storage: 250Gi
