@@ -97,6 +97,32 @@ spec:
                 path: /spec/strategy
                 value:
                   type: Recreate
+              # Keep heavy Nix evaluation runners off 32 GiB ms01-b and spread
+              # across larger nodes (ms01-a 64 GiB, ms01-c 56 GiB) to prevent
+              # host global OOM.
+              - op: add
+                path: /spec/template/spec/affinity
+                value:
+                  nodeAffinity:
+                    requiredDuringSchedulingIgnoredDuringExecution:
+                      nodeSelectorTerms:
+                        - matchExpressions:
+                            - key: kubernetes.io/hostname
+                              operator: NotIn
+                              values:
+                                - ms01-b
+                  podAntiAffinity:
+                    preferredDuringSchedulingIgnoredDuringExecution:
+                      - weight: 100
+                        podAffinityTerm:
+                          topologyKey: kubernetes.io/hostname
+                          namespaceSelector: {}
+                          labelSelector:
+                            matchExpressions:
+                              - key: app.kubernetes.io/name
+                                operator: In
+                                values:
+                                  - forgejo-runner
               # Drop the DinD sidecar.
               - op: remove
                 path: /spec/template/spec/containers/1

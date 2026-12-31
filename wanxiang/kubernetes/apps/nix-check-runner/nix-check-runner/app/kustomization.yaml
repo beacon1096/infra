@@ -34,7 +34,7 @@ patches:
         value: "1"
       - op: replace
         path: /spec/values/resources/requests/memory
-        value: 4Gi
+        value: 12Gi
       - op: replace
         path: /spec/values/resources/limits/cpu
         value: "8"

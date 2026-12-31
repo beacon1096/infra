@@ -31,7 +31,7 @@ patches:
         value: 500m
       - op: replace
         path: /spec/values/resources/requests/memory
-        value: 2Gi
+        value: 6Gi
       - op: replace
         path: /spec/values/resources/limits/cpu
         value: "4"
