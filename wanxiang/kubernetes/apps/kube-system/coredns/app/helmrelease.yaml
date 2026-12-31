@@ -42,6 +42,10 @@ spec:
             parameters: IN AAAA .
             configBlock: |-
               rcode NOERROR
+          - name: hosts
+            configBlock: |-
+              172.16.87.21 forgejo.${SECRET_DOMAIN} nix.${SECRET_DOMAIN}
+              fallthrough
           - name: forward
             parameters: . 172.16.80.240
             configBlock: |-
