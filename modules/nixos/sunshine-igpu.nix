@@ -94,6 +94,8 @@ in
       capture = "kms";
       encoder = "vaapi";
       adapter_name = lib.mkDefault "/dev/dri/by-path/pci-0000:00:02.0-render";
+      # Workaround for LizardByte/Sunshine#5792 (auto=0 aborts Gen9.5 HEVC); remove once Sunshine includes #5797.
+      vaapi_quality = lib.mkDefault "speed";
       upnp = "disabled";
       origin_web_ui_allowed = "pc";
       global_prep_cmd = builtins.toJSON [
