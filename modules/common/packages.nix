@@ -5,6 +5,9 @@
   options.beacoworks.packages.minimal = lib.mkEnableOption "a minimal package set for headless servers";
 
   config = {
+    # Upstream nixpkgs 26.11 python3.14-doc fails under sphinx 9.1.0; keep man pages only.
+    documentation.doc.enable = lib.mkDefault false;
+
     environment.systemPackages = with pkgs; [
       git
       curl
