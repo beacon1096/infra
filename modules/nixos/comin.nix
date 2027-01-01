@@ -1,4 +1,4 @@
-{ config, inputs, lib, ... }:
+{ config, inputs, lib, pkgs, ... }:
 
 let
   cfg = config.beacoworks.comin;
@@ -58,6 +58,7 @@ in
 
     services.comin = {
       enable = true;
+      package = lib.mkDefault inputs.comin.packages.${pkgs.stdenv.hostPlatform.system}.comin;
       machineId = cfg.machineId;
       # Upstream only exports GIT_ASKPASS when submodules are enabled. Nix
       # needs the same credentials while fetching private nested flake inputs.
