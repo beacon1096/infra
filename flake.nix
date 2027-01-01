@@ -6,14 +6,9 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     pi-nixpkgs.url = "github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575";
 
-    nixpkgs-thor.url = "github:NixOS/nixpkgs/d58a46e3bc02d91ebe04667f8397752a749c0024";
-    home-manager-thor = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-thor";
-    };
     jetpack-nixos = {
-      url = "github:anduril/jetpack-nixos/babe3e5558ca130985c9461d0e59bbbebbc43564";
-      inputs.nixpkgs.follows = "nixpkgs-thor";
+      url = "github:anduril/jetpack-nixos/bac51fdbfe4a9b446e681c1f01008e00da891c98";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Aurora Silicon NixOS for Apple Silicon (keep its own nixpkgs pin for glibc & binary cache parity).
@@ -49,20 +44,15 @@
     };
 
     strata-file-manager = {
-      url = "github:lgse/strata/v1.2.0";
+      url = "github:lgse/strata/v1.6.0";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    nix-openclaw = {
-      url = "github:openclaw/nix-openclaw";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
 
     # NixOS hardware quirks (Surface kernel, firmware, etc.)
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
     # SteamOS-like gaming mode for NixOS (Steam Deck UI, Gamescope session)
+    # Pinned to the last commit before upstream required NixOS 27.05 (unstable).
     jovian-nixos = {
       url = "github:Jovian-Experiments/Jovian-NixOS/628c0e0da28155a50151cdae09a9dae8f618bed9";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -77,20 +67,18 @@
 
     llmAgents.url = "github:numtide/llm-agents.nix";
 
-    codex-desktop-linux.url = "github:ilysenko/codex-desktop-linux";
-
     comin = {
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     bootvine = {
-      url = "git+https://codeberg.org/wvhulle/bootvine?ref=refs/tags/v0.1.4";
+      url = "git+https://codeberg.org/wvhulle/bootvine?ref=refs/tags/v0.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     paseo = {
-      url = "github:getpaseo/paseo/v0.15.4";
+      url = "github:getpaseo/paseo/v0.23.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -108,7 +96,7 @@
 
   };
 
-  outputs = inputs@{ self, nixpkgs, nix-darwin, home-manager, sops-nix, nur, nix-openclaw, nixos-hardware, jovian-nixos, disko, nix-cachyos-kernel, llmAgents, comin, ... }:
+  outputs = inputs@{ self, nixpkgs, nix-darwin, home-manager, sops-nix, nur, nixos-hardware, jovian-nixos, disko, nix-cachyos-kernel, llmAgents, comin, ... }:
   let
     domainVars = {
       SECRET_DOMAIN_01 = "example.invalid";
@@ -135,7 +123,6 @@
         tailscaleOverlay
       ];
     };
-    mkClerk = import ./lib/darwin/mk-clerk.nix { inherit inputs nurOverlay domainVars; };
     mkNixosHost =
       {
         system ? "x86_64-linux",
@@ -200,7 +187,7 @@
         imports = [
           { nixpkgs.overlays = [ tailscaleOverlay ]; }
           inputs.jetpack-nixos.nixosModules.default
-          inputs.home-manager-thor.nixosModules.home-manager
+          inputs.home-manager.nixosModules.home-manager
           ./hosts/personal/fixed/thor/configuration.nix
         ];
         home-manager.extraSpecialArgs = { inherit inputs; };
@@ -258,12 +245,6 @@
           ./hosts/personal/beacon-mac-mini-m4/configuration.nix
         ];
       };
-
-      # Clerks — AI assistant macOS VMs
-      # Build: darwin-rebuild switch --flake .#clerk-<name>
-      "clerk" = mkClerk "default";
-      "clerk-technician" = mkClerk "technician";
-      "clerk-secretary" = mkClerk "secretary";
     };
 
     # ──────────────────────────────────────────────────────────
@@ -313,7 +294,7 @@
         ];
       };
 
-      thor = inputs.nixpkgs-thor.lib.nixosSystem {
+      thor = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [ self.nixosModules.thor ];
       };

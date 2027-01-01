@@ -91,7 +91,6 @@ let
 in
 {
   imports = [
-    inputs.codex-desktop-linux.homeManagerModules.default
     ./agent-docs.nix
     ./mcp.nix
     ./pi.nix
@@ -160,7 +159,7 @@ in
     };
     spec-kit = {
       command = "specify";
-      package = unstablePkgs.spec-kit;
+      package = inputs.llmAgents.packages.${pkgs.stdenv.hostPlatform.system}.spec-kit;
       category = "agent";
       description = "Spec-Kit workflow CLI.";
     };
@@ -175,9 +174,9 @@ in
       description = "Antigravity CLI agent runtime.";
     };
     cursor-agent = {
-      package = unstablePkgs.llm-agents.cursor-agent;
+      package = unstablePkgs.llm-agents.grok;
       category = "agent";
-      description = "Cursor headless CLI agent (MCP config at ~/.cursor/mcp.json).";
+      description = "Cursor / Grok Build headless CLI agent (`grok`, `agent`, `cursor-agent`; MCP config at ~/.cursor/mcp.json).";
     };
     rea = lib.mkIf (config.beacon.rea.enable && pkgs.stdenv.hostPlatform.isLinux && config.beacon.rea.package != null) {
       category = "reverse-engineering";
@@ -197,11 +196,6 @@ in
     package = unstablePkgs.codex;
     context = agentContextText;
     skills = agentSkills;
-  };
-
-  programs.codexDesktopLinux = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    enable = false;
-    cliPackage = unstablePkgs.codex;
   };
 
   programs.opencode = {

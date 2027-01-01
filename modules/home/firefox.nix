@@ -17,8 +17,6 @@
         # Environment
         ublock-origin
         darkreader
-        # Contnet
-        bilisponsorblock
       ];
 
       # Keep extension installs declarative, but do not manage Bitwarden's

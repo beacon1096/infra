@@ -1,4 +1,4 @@
-{ lib, stdenv, fetchurl, kernel, kernelModuleMakeFlags, macDiagnostics ? false }:
+{ lib, stdenv, fetchurl, buildPackages, kernel, kernelModuleMakeFlags, macDiagnostics ? false }:
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "r8127";
@@ -10,7 +10,7 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   hardeningDisable = [ "pic" ];
-  nativeBuildInputs = kernel.moduleBuildDependencies;
+  nativeBuildInputs = kernel.moduleBuildDependencies ++ [ buildPackages.kmodigest ];
 
   makeFlags = kernelModuleMakeFlags ++ [
     "-C"
@@ -22,6 +22,7 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
     install -Dm644 src/r8127.ko $out/lib/modules/${kernel.modDirVersion}/kernel/drivers/net/ethernet/realtek/r8127.ko
+    ${lib.getExe buildPackages.kmodigest} $out/lib/modules/${kernel.modDirVersion}/kernel/drivers/net/ethernet/realtek/r8127.ko
     runHook postInstall
   '';
 

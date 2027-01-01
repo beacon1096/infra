@@ -366,7 +366,7 @@ class DecodeGraphModuleChecks(unittest.TestCase):
         expression = '''
           let
             root = builtins.toPath %s;
-            nixpkgs = (builtins.getFlake ("path:" + toString root)).inputs.nixpkgs-thor;
+            nixpkgs = (builtins.getFlake ("path:" + toString root)).inputs.nixpkgs;
             system = nixpkgs.lib.nixosSystem {
               system = builtins.currentSystem;
               modules = [ (root + "/hosts/personal/fixed/thor/flash-next.nix") ];
