@@ -44,7 +44,10 @@
     "net.ipv4.conf.default.arp_announce" = 2;
   };
 
-  users.users.beacon.linger = true;
+  users.users.beacon = {
+    extraGroups = [ "accel" ];
+    linger = true;
+  };
 
   beacoworks.forgejoRunner.enable = true;
   beacoworks.comin.enable = lib.mkDefault false;

@@ -185,11 +185,27 @@
     wget
   ];
 
-  nix.settings.trusted-users = [
-    "root"
-    "@wheel"
-    "nixremote"
-  ];
+  nix.settings = {
+    max-jobs = lib.mkDefault 2;
+    cores = lib.mkDefault 6;
+    min-free = lib.mkDefault (32 * 1024 * 1024 * 1024);
+    max-free = lib.mkDefault (128 * 1024 * 1024 * 1024);
+    trusted-users = [
+      "root"
+      "@wheel"
+      "nixremote"
+    ];
+  };
+
+  # Keep remote aarch64 builds from starving OSPF, DNS, and Tailscale routing.
+  # ms-r1 has 12 cores (1200% quota); cap nix-daemon at 9 cores (900%).
+  nix.daemonIOSchedClass = "idle";
+  systemd.services.nix-daemon.serviceConfig = {
+    Nice = 10;
+    CPUQuota = "900%";
+    MemoryHigh = "40G";
+    MemoryMax = "48G";
+  };
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   system.stateVersion = "26.05";
